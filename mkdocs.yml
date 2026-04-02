@@ -154,6 +154,8 @@ nav:
     - Ongoing Threats:
       - Typosquatting: lessons-learned/typosquatting.md
       - Dependency Confusion: lessons-learned/dependency-confusion.md
+    - The Big Picture:
+      - Q1 2026 — When It All Converged: lessons-learned/q1-2026.md
 
   - Reference:
     - reference/index.md

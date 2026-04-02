@@ -112,6 +112,20 @@ Attack patterns that continue to evolve.
 
 </div>
 
+## The Big Picture
+
+Synthesis pieces connecting dots across individual incidents.
+
+<div class="grid cards two-column" markdown>
+
+-   :material-chart-timeline:{ .lg .middle } **[Q1 2026: When It All Converged](q1-2026.md)**
+
+    ---
+
+    AI agents, tag poisoning, npm worms, and a missing config flag — all in twelve weeks.  *Lesson: the threats in this guide aren't hypothetical anymore.*
+
+</div>
+
 ## Common Threads
 
 Reading these cases, patterns emerge:
