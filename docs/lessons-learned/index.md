@@ -72,6 +72,20 @@ Critical security incidents that demonstrated the stakes.
 
 </div>
 
+## Build Pipeline Failures
+
+When the threat isn't an attacker — it's your own release process.
+
+<div class="grid cards two-column" markdown>
+
+-   :material-source-branch:{ .lg .middle } **[Claude Code](claude-code.md)** (2026)
+
+    ---
+
+    A missing config line shipped 512,000 lines of proprietary source code to npm via an included source map.  *Lesson: build defaults are not deployment defaults.*
+
+</div>
+
 ## Ongoing Threats
 
 Attack patterns that continue to evolve.

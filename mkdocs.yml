@@ -148,6 +148,8 @@ nav:
       - xz utils: lessons-learned/xz-utils.md
       - SolarWinds: lessons-learned/solarwinds.md
       - Notepad++: lessons-learned/notepadplusplus.md
+    - Build Pipeline Failures:
+      - Claude Code: lessons-learned/claude-code.md
     - Ongoing Threats:
       - Typosquatting: lessons-learned/typosquatting.md
       - Dependency Confusion: lessons-learned/dependency-confusion.md
