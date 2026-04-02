@@ -1,0 +1,150 @@
+# The LLM Threat Landscape
+
+The security landscape shifted in 2025.  Large language models made vulnerability discovery, exploit generation, and fuzzing accessible to anyone with an API key and a credit card.  The same tools that help developers write code faster help attackers find and exploit weaknesses faster.
+
+This isn't theoretical.  AI-powered fuzzing has already found novel vulnerabilities in production software.  Automated exploit generation turns CVE disclosures into working attacks in hours instead of weeks.  The barrier to entry for sophisticated attacks dropped to commodity pricing.
+
+!!! terminal "The Asymmetry Problem"
+    Every defensive tool I've described in this guide still works.  Lock files, SBOMs, vulnerability scanning, code review — none of that became obsolete overnight.  But the math changed.  An attacker with an LLM can probe your entire dependency tree for weaknesses faster than you can review a single pull request.  The question isn't whether your defenses are good.  It's whether they're fast enough.
+
+---
+
+## What Changed
+
+### Vulnerability Discovery at Scale
+
+LLMs can analyze source code and identify potential vulnerabilities with remarkable accuracy.  What used to require a skilled security researcher spending days on manual code review can now be partially automated:
+
+- **Pattern recognition** — LLMs identify insecure coding patterns across entire codebases in minutes
+- **Variant analysis** — Given one vulnerability, LLMs find similar patterns elsewhere in the codebase or in related projects
+- **Fuzzing guidance** — LLMs generate targeted fuzzing inputs that exercise specific code paths, dramatically improving coverage
+- **Cross-language analysis** — LLMs understand multiple languages simultaneously, finding vulnerabilities that span language boundaries in polyglot projects
+
+### Exploit Generation
+
+The time between vulnerability disclosure and weaponized exploit has compressed:
+
+| Era | Disclosure-to-Exploit | Who Could Do It |
+|-----|----------------------|-----------------|
+| Pre-2020 | Weeks to months | Skilled researchers, nation-states |
+| 2020-2024 | Days to weeks | Security professionals, organized groups |
+| 2025+ | Hours to days | Anyone with an LLM and the CVE description |
+
+This doesn't mean every CVE becomes instantly exploitable.  Complex vulnerabilities still require human judgment.  But the long tail of "moderately difficult" exploits — the ones that used to buy you time — that buffer is gone.
+
+### Social Engineering
+
+LLMs generate convincing phishing emails, fake maintainer personas, and plausible pull request contributions at scale.  The xz utils attack required years of a human building trust.  LLM-assisted social engineering can run dozens of such campaigns simultaneously, each with distinct writing styles and contribution histories.
+
+### Build Pipeline Attacks
+
+AI tools can analyze build configurations, CI/CD pipelines, and deployment scripts to find injection points.  The Claude Code source leak in early 2026 was a reminder: your build pipeline is source code too, and it's now subject to the same automated scrutiny as your application code.
+
+## What Didn't Change
+
+Before the anxiety sets in — the fundamentals still hold:
+
+**Defense in depth still works.**  No single control stops a determined attacker.  Layers of controls force attackers to chain multiple exploits, and each layer is a chance to detect them.
+
+**Visibility is still your best asset.**  Knowing what you're running (SBOMs), knowing what's vulnerable (scanning), and knowing what changed (audit logs) still matter.  An attacker with an LLM is still slowed by a well-monitored environment.
+
+**Updates still matter.**  Patching known vulnerabilities is still the highest-ROI security activity.  LLMs make exploitation faster, which makes patching speed more critical — but the practice itself hasn't changed.
+
+**Code review still catches things.**  LLMs are good at finding patterns, but human reviewers catch semantic issues — "this code is correct but shouldn't exist" — that LLMs miss.
+
+## Defending Against Automated Attackers
+
+### Shrink the Attack Surface
+
+The most effective defense against an AI-powered attacker is the same as against any attacker — give them less to work with:
+
+**Minimize dependencies.**  Every dependency is code an attacker can analyze.  The [evaluating dependencies](../concepts/evaluating-dependencies.md) framework matters more now.  A dependency you don't have can't be exploited.
+
+**Remove dead code.**  LLMs will find vulnerabilities in code you forgot about.  If it's not running in production, delete it.
+
+**Reduce public exposure.**  Services that don't need to face the internet shouldn't.  Internal APIs that don't need public documentation shouldn't have it.
+
+### Accelerate Your Response
+
+If the window between disclosure and exploitation is shrinking, your response has to shrink too:
+
+**Automated patching for low-risk updates.**  Configure Dependabot or Renovate to auto-merge patch-level security updates that pass your test suite.  The risk of a broken patch is often lower than the risk of a delayed one.
+
+```yaml
+# Renovate: auto-merge security patches
+{
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch"],
+      "matchCategories": ["security"],
+      "automerge": true,
+      "automergeType": "branch"
+    }
+  ]
+}
+```
+
+**Pre-built upgrade paths.**  For critical dependencies, maintain a tested upgrade path to the next major version.  When a critical CVE drops, you don't want to discover that upgrading also requires rewriting your auth layer.
+
+**Runbook, not panic.**  Document your vulnerability response process *before* you need it.  Who triages?  Who approves emergency patches?  Who communicates?  See [vulnerability management](vulnerability-management.md) for the workflow.
+
+### Monitor for AI-Assisted Attacks
+
+New signals to watch for:
+
+**Unusual contribution patterns.**  Multiple new contributors submitting similar-looking code across related projects.  LLM-generated code has stylistic fingerprints — watch for contributions that feel templated.
+
+**Rapid-fire vulnerability probing.**  If you expose any services, watch for scanning patterns that suggest automated vulnerability discovery — many variations of inputs testing the same code path.
+
+**Sophisticated phishing targeting maintainers.**  Messages that reference specific issues, use project-specific terminology correctly, and request access or changes.  If someone's helpfulness feels too good — verify through a second channel.
+
+### Harden Your Build Pipeline
+
+Your CI/CD pipeline is now a first-class attack target:
+
+- **Pin action versions by SHA**, not tag — tags can be moved
+- **Minimize secrets in CI** — use short-lived tokens where possible
+- **Review pipeline changes with the same rigor as code changes**
+- **Isolate build environments** — builds shouldn't have access to production
+- **Generate and verify provenance** — [SLSA compliance](security-practices.md#slsa-framework) matters more when attacks are automated
+
+```yaml
+# Pin by SHA, not tag
+- uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+
+# NOT this — tags can be reassigned
+# - uses: actions/checkout@v4
+```
+
+### Use AI for Defense Too
+
+The same tools attackers use are available to you:
+
+**AI-assisted code review.**  Use LLMs to review PRs for security issues.  They won't catch everything, but they catch patterns that humans skip when fatigued.
+
+**Automated dependency analysis.**  LLMs can assess whether a newly disclosed vulnerability actually affects your usage pattern, helping you triage faster.
+
+**Threat modeling.**  Describe your architecture to an LLM and ask it to identify attack vectors.  It's not a replacement for expert threat modeling, but it's better than no threat modeling.
+
+**Fuzz your own code.**  If attackers are going to use AI-guided fuzzing against you, do it first.  Tools like Google's OSS-Fuzz now integrate LLM-guided fuzzing that finds bugs before attackers do.
+
+## For Researchers and Small Teams
+
+If you're a researcher or small team, this might feel overwhelming.  A few grounded takeaways:
+
+**You're probably not a specific target.**  Automated attacks are opportunistic — they scan everything.  Good baseline hygiene (updates, scanning, 2FA) still puts you ahead of most targets.
+
+**Your data might be the target, not your code.**  Research data, credentials, and institutional access are more valuable to attackers than your Python scripts.  Protect [research data](research-data.md) and [secrets](secrets-management.md) accordingly.
+
+**Lean on your institution.**  University IT security teams, institutional vulnerability scanning, and managed CI/CD reduce the burden on individual researchers.  Use what's provided before building your own.
+
+**Don't security-theater yourself into paralysis.**  Perfect security doesn't exist and never did.  Do the basics well: update dependencies, use lock files, scan for vulnerabilities, don't commit secrets.  That puts you ahead of 90% of targets.
+
+!!! terminal "The New Normal"
+    I wrote most of this guide before LLM-powered security tools went mainstream.  Every section is still accurate — but the urgency is different now.  The practices that were "good hygiene" are now "minimum viable defense."
+
+    The good news: if you've been following the advice in this guide, you're already doing most of what matters.  Lock files, SBOMs, vulnerability scanning, secrets management — all of it still works.  You just can't afford to be lazy about it anymore.
+
+    The uncomfortable truth: the teams that were already behind are now further behind.  The gap between "we have basic hygiene" and "we'll figure it out when something breaks" got a lot wider.  If this section is the wake-up call, start with the [defense checklist](security-practices.md#defense-checklist) and work forward.
+
+---

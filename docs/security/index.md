@@ -47,6 +47,12 @@ This section covers supply chain security: the attacks that target it, the tools
 
     Practical defenses: dependency updates, artifact signing, SLSA compliance, and repository security.
 
+-   :material-robot-outline:{ .lg .middle } **[The LLM Threat Landscape](llm-threat-landscape.md)**
+
+    ---
+
+    AI-powered fuzzing, exploit generation, and automated attacks changed the math.  What still works—and what needs to be faster.
+
 -   :material-database-lock:{ .lg .middle } **[Research Data Security](research-data.md)**
 
     ---

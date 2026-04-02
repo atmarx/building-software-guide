@@ -126,6 +126,7 @@ nav:
     - Vulnerability Management: security/vulnerability-management.md
     - Secrets Management: security/secrets-management.md
     - Supply Chain Security Practices: security/security-practices.md
+    - The LLM Threat Landscape: security/llm-threat-landscape.md
     - Research Data Security: security/research-data.md
 
   - Practices:
