@@ -116,15 +116,21 @@ Attack patterns that continue to evolve.
 
 Reading these cases, patterns emerge:
 
-**Trust is transitive.** When you trust a dependency, you're trusting everyone who can push code to it—maintainers, CI systems, package registries. You're also trusting their dependencies, and their dependencies' dependencies.
+**Trust is transitive.** When you trust a dependency, you're trusting everyone who can push code to it—maintainers, CI systems, package registries.  You're also trusting their dependencies, and their dependencies' dependencies.  When Trivy was compromised, every CI pipeline running `trivy-action` became an attack vector—Cisco didn't trust Trivy's attacker, but their build system did.
 
-**Incentives matter.** Maintainer burnout leads to abandoned projects or hostile takeovers. Lack of corporate support for open source isn't just unfair—it's a security risk.
+**Incentives matter.** Maintainer burnout leads to abandoned projects or hostile takeovers.  Lack of corporate support for open source isn't just unfair—it's a security risk.
 
-**Visibility saves you.** Organizations that could answer "are we affected by log4shell?" quickly had SBOMs and vulnerability scanning. Those that couldn't were scrambling for weeks.
+**Your security tools are attack surface.** Scanners, linters, and CI actions run with elevated privileges by design—they need access to your code, your secrets, your build environment.  That makes them the highest-value targets in your pipeline.  The Trivy breach demonstrated this perfectly: compromise the scanner, and you compromise everyone who trusts it.
 
-**Attacks are sophisticated.** The xz backdoor took years of social engineering. SolarWinds compromised a build system. These aren't script kiddies—they're patient, funded, and clever.
+**Build defaults aren't deployment defaults.** Development tools optimize for developer experience, not production safety.  Bun generates source maps by default—great for debugging, catastrophic when it ships 512,000 lines of proprietary source to npm.  Every build tool's defaults deserve scrutiny before they touch a release pipeline.
 
-**Defense is possible.** Lock files, SBOMs, vulnerability scanning, update policies, code review—none of these are perfect, but together they reduce risk substantially.
+**Visibility saves you.** Organizations that could answer "are we affected by log4shell?" quickly had SBOMs and vulnerability scanning.  Those that couldn't were scrambling for weeks.
+
+**Attacks are sophisticated.** The xz backdoor took years of social engineering.  SolarWinds compromised a build system.  The Trivy attackers chained together a GitHub Actions footgun, a stolen PAT, incomplete credential rotation, and tag poisoning across multiple repositories before pivoting to downstream targets.  These aren't script kiddies—they're patient, funded, and methodical.
+
+**Pin to immutable references.** Mutable version tags in GitHub Actions, floating version ranges in package managers, `latest` tags in container images—all of these let an attacker substitute malicious code without changing anything you explicitly chose.  Pin to commit SHAs.  Pin to digests.  If it can change without your knowledge, it will.
+
+**Defense is possible.** Lock files, SBOMs, vulnerability scanning, update policies, code review—none of these are perfect, but together they reduce risk substantially.  Add CI checks that verify what actually ships.  Auto-merge security patches so you're not choosing between velocity and safety.  Use the same AI-assisted tools attackers use, but for defense.
 
 ---
 
