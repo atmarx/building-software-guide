@@ -70,6 +70,12 @@ Critical security incidents that demonstrated the stakes.
 
     Update infrastructure hijacked for six months, selectively redirecting targeted users to malicious binaries. *Lesson: update mechanisms are attack surface.*
 
+-   :material-shield-alert:{ .lg .middle } **[Trivy / Cisco](trivy-cisco.md)** (2026)
+
+    ---
+
+    Attackers compromised Trivy's GitHub Actions and releases, then used stolen CI secrets to capture Cisco's source trees.  *Lesson: your security scanner is part of your attack surface.*
+
 </div>
 
 ## Build Pipeline Failures
