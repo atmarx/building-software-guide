@@ -1,0 +1,14 @@
+services:
+  app:
+    image: git.dev.xram.net/atmarx/building-software-guide:latest
+    container_name: building-software-guide-app
+    restart: unless-stopped
+    expose:
+      - "3000"
+    networks:
+      - gateway
+
+networks:
+  gateway:
+    external: true
+    name: gateway-stack_gateway
