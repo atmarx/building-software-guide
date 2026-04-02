@@ -1,3 +1,4 @@
+name: building-software-guide
 services:
   app:
     image: git.dev.xram.net/atmarx/building-software-guide:latest
