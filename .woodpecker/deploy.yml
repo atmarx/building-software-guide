@@ -24,7 +24,7 @@ steps:
       - cd /projects/${CI_REPO_NAME}
       - git fetch origin && git checkout ${CI_COMMIT_BRANCH} && git pull origin ${CI_COMMIT_BRANCH}
       - echo "$GITEA_TOKEN" | docker login -u ${CI_REPO_OWNER} --password-stdin git.dev.xram.net
-      - cd deploy && docker compose pull && docker compose down --remove-orphans && docker compose up -d
+      - cd deploy && docker compose pull && (docker rm -f building-software-guide-app 2>/dev/null || true) && docker compose up -d
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/projects:/projects
