@@ -1,0 +1,8 @@
+name: building-software-guide
+services:
+  app:
+    image: git.dev.xram.net/atmarx/building-software-guide:latest
+    container_name: building-software-guide-prod
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3015:3000"
