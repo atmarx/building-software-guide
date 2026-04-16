@@ -70,6 +70,12 @@ Critical security incidents that demonstrated the stakes.
 
     Update infrastructure hijacked for six months, selectively redirecting targeted users to malicious binaries. *Lesson: update mechanisms are attack surface.*
 
+-   :material-source-branch-sync:{ .lg .middle } **[tj-actions](tj-actions.md)** (2025)
+
+    ---
+
+    A compromised upstream action rewrote tags across 23,000 repositories, printing CI secrets to public workflow logs.  *Lesson: utility actions run in the same environment as your secrets — audit the boring ones.*
+
 -   :material-shield-alert:{ .lg .middle } **[Trivy / Cisco](trivy-cisco.md)** (2026)
 
     ---
