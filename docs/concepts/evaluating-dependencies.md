@@ -212,6 +212,11 @@ Can you build the package from source and get the same result as the published a
 
 A bus factor of 1 means one person's absence kills the project. This is common—and risky.
 
+<figure markdown="span">
+  ![xkcd #2347 — Dependency: a massive tower of infrastructure resting on a small foundation labeled "a project some random person in Nebraska has been thanklessly maintaining since 2003"](../assets/images/xkcd-2347-dependency.png){ width="380" }
+  <figcaption>xkcd #2347: "Dependency" — <a href="https://xkcd.com/2347/">xkcd.com/2347</a> — Randall Munroe / <a href="https://creativecommons.org/licenses/by-nc/2.5/">CC BY-NC 2.5</a></figcaption>
+</figure>
+
 AI-generated code has a bus factor of zero. Nobody maintains it, nobody owns the decisions, nobody remembers why it was written that way. The AI that suggested it doesn't remember and can't be held accountable. When AI helps write your code, *you* become the sole maintainer of decisions you may not fully understand.
 
 ### How to Check
