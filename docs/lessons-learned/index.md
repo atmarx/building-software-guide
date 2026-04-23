@@ -82,6 +82,12 @@ Critical security incidents that demonstrated the stakes.
 
     Attackers compromised Trivy's GitHub Actions and releases, then used stolen CI secrets to capture Cisco's source trees.  *Lesson: your security scanner is part of your attack surface.*
 
+-   :material-flag:{ .lg .middle } **[Axios](axios-npm.md)** (2026)
+
+    ---
+
+    North Korean state actors social-engineered the Axios maintainer, injected a malicious dependency into a package with 70 million weekly downloads, and deployed a cross-platform RAT.  *Lesson: `^` in your package.json means "auto-install whatever the attacker publishes next."*
+
 </div>
 
 ## Build Pipeline Failures
@@ -148,7 +154,9 @@ Reading these cases, patterns emerge:
 
 **Attacks are sophisticated.** The xz backdoor took years of social engineering.  SolarWinds compromised a build system.  The Trivy attackers chained together a GitHub Actions footgun, a stolen PAT, incomplete credential rotation, and tag poisoning across multiple repositories before pivoting to downstream targets.  These aren't script kiddies—they're patient, funded, and methodical.
 
-**Pin to immutable references.** Mutable version tags in GitHub Actions, floating version ranges in package managers, `latest` tags in container images—all of these let an attacker substitute malicious code without changing anything you explicitly chose.  Pin to commit SHAs.  Pin to digests.  If it can change without your knowledge, it will.
+**Pin to immutable references.** Mutable version tags in GitHub Actions, floating version ranges in package managers, `latest` tags in container images—all of these let an attacker substitute malicious code without changing anything you explicitly chose.  Pin to commit SHAs.  Pin to exact versions.  Use `npm ci` in CI, not `npm install`.  If it can change without your knowledge, it will.
+
+**State actors use your supply chain to reach their actual targets.**  UNC1069 didn't want Axios.  They wanted the cryptocurrency and finance developers whose CI runners hold AWS credentials and private key material.  The package with 70 million weekly downloads is the delivery mechanism.  Your team's CI pipeline is the target.
 
 **Defense is possible.** Lock files, SBOMs, vulnerability scanning, update policies, code review—none of these are perfect, but together they reduce risk substantially.  Add CI checks that verify what actually ships.  Auto-merge security patches so you're not choosing between velocity and safety.  Use the same AI-assisted tools attackers use, but for defense.
 
