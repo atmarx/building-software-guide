@@ -88,6 +88,12 @@ Critical security incidents that demonstrated the stakes.
 
     North Korean state actors social-engineered the Axios maintainer, injected a malicious dependency into a package with 70 million weekly downloads, and deployed a cross-platform RAT.  *Lesson: `^` in your package.json means "auto-install whatever the attacker publishes next."*
 
+-   :material-key-variant:{ .lg .middle } **[Bitwarden CLI](bitwarden-cli.md)** (2026)
+
+    ---
+
+    A compromised GitHub Action in Bitwarden's CI/CD pipeline shipped a credential harvester to anyone running `npm install -g @bitwarden/cli@2026.4.0`.  C2 routed through a vendor-lookalike domain to evade log review.  *Lesson: the password manager's CLI is the most concentrated bag of credentials on the machine — and the third CI/CD compromise of a security vendor in eight weeks.*
+
 </div>
 
 ## Build Pipeline Failures

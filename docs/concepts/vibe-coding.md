@@ -146,6 +146,15 @@ The AI makes you more productive at whatever you're doing—including making mis
 
 AI is a force multiplier. It multiplies whatever you bring to it—skill, knowledge, bad habits, blind spots.
 
+!!! terminal "What the Numbers Say"
+    A Q2 2026 scan of 4,788 deployed applications built with AI coding tools — Lovable, Bolt, Replit, Vercel v0 — surfaced 669 critical findings and 1,231 high-severity issues across more than 132,000 total vulnerabilities.[^scanner]
+
+    The headline comparison is the one that hurts: **7% of Lovable and Bolt apps had databases anyone on the internet could read.  YC-backed companies (W21–F25 cohort) using the same Supabase/React stack: 0%.**
+
+    Same infrastructure.  Same framework.  The difference is whether the developer knew Supabase Row-Level Security was a thing.  AI-generated apps shipped with it disabled in 96% of the critical findings.  15% of Bolt apps had OpenAI, Anthropic, Google, or Stripe API keys in the JavaScript bundles a browser downloaded on the first page load.
+
+    The tool didn't fail.  The user didn't know what to ask the tool to do.  That's the skill amplifier in one chart.
+
 ---
 
 ## What AI Can't Do For You
@@ -290,3 +299,5 @@ Future you (or your replacement) will thank present you for the context.
 
 !!! terminal "The Nail Gun"
     I'm not anti-AI. I use these tools. They can genuinely accelerate development when used well. But "used well" requires understanding what's happening. The AI is a power tool. In skilled hands, it builds faster. In unskilled hands, it demolishes faster. The tool doesn't care which. Know which one you are. And if you're still learning—there's no shame in that, everyone starts somewhere—be extra careful with the power tools until you understand what you're building and what you're risking.
+
+[^scanner]: "Q2 2026 Vibe-Coded Security Report." Security Scanner. https://securityscanner.dev/reports/2026-q2
