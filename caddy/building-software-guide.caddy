@@ -1,0 +1,25 @@
+(bsg_security_headers) {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+}
+
+www.build.xram.net {
+    redir https://build.xram.net{uri} permanent
+}
+
+build.xram.net {
+    import bsg_security_headers
+
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:3015 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
