@@ -20,6 +20,23 @@ LLMs can analyze source code and identify potential vulnerabilities with remarka
 - **Fuzzing guidance** — LLMs generate targeted fuzzing inputs that exercise specific code paths, dramatically improving coverage
 - **Cross-language analysis** — LLMs understand multiple languages simultaneously, finding vulnerabilities that span language boundaries in polyglot projects
 
+### When the Model Gets Pulled
+
+In early 2026, Anthropic released — and then retracted — a model referred to publicly as Mythos.  The stated reason: it was too proficient at discovering local privilege escalation vulnerabilities in Linux kernels and system libraries.  Not "better than average at."  *Too good at, by design.*  The model was surfacing novel LPEs faster than the security community could triage them, let alone patch them.
+
+That's the asymmetry made concrete.  Not a theoretical concern about AI-assisted offense — an actual tool, made by a lab committed to safety research, that had to be pulled because the defensive side of the equation couldn't keep pace with what it was finding.
+
+The capability isn't gone.  Mythos was publicly visible; the less-scrupulous versions of the same approach are not.  Someone is raking in money on the other side of this, and they aren't filing responsible disclosure reports.
+
+**The LPE problem in shared environments.**  Local privilege escalation is particularly dangerous anywhere multiple users share a machine.  A university HPC cluster, a shared research compute system, a cloud VM with tenants: in these environments, an LPE isn't just "root on a machine."  It's root on a machine where everyone's research data, credentials, queued jobs, and institutional access live.
+
+The practical reality: the window between "LPE disclosed on Reddit" and "a curious user on your cluster ran the PoC to see what it would do" is measured in hours, not days.  The PoC is often in the disclosure post.  Your users aren't malicious — they're curious.  Curiosity is enough.
+
+**Pen testing is losing the pace race.**  Traditional penetration testing engagements run on week-long or month-long timescales.  AI-assisted vulnerability discovery runs continuously.  The gap between "your last pentest" and "what an attacker knows about your attack surface right now" is widening.  This doesn't mean pentests are worthless — the human judgment and context they provide still matters.  But they're no longer a sufficient substitute for continuous scanning and a fast response process.
+
+!!! terminal "The Wakeup Call Is Reddit"
+    If you're finding out about critical LPEs by reading Reddit in the morning, that's your current detection lag.  That's the window an attacker has to exploit a known vulnerability before you even know it exists.  The practices in this guide — automated scanning, short patch cycles, pre-built upgrade paths — are what collapse that window.
+
 ### Exploit Generation
 
 The time between vulnerability disclosure and weaponized exploit has compressed:
