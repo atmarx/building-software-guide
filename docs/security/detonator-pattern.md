@@ -120,6 +120,8 @@ These are the rules that make the pattern actually safe rather than just structu
 
 6. **Local-first when feasible.**  Hosted models add a network hop, an external dependency, a per-token cost, and a data-exfiltration channel.  Local models (Ollama, llama.cpp, vLLM) take all of those off the table.  The tradeoff is the local model is dumber — which is fine, because the schema does most of the work.
 
+7. **The reject review surface has no rerun-with-hint button.**  When a quarantined item shows up on the human review page, the reviewer can read it, label it, drop it, escalate it — but they cannot rerun the detonator on it with a "try harder" hint, an extra system-prompt clause, or any other steering.  That button would feel like productivity and would, quietly, be the place rule 4 gets violated.  An attacker who knows a human reviews quarantine and a button exists to retry with context will *shape inputs to land there* and ride the second pass.  No button.  Not for debugging.  Not for power users.  Not "just this once."
+
 ## What goes in the schema for `secfeed`
 
 The schema is the contract.  Spend time here; it's the load-bearing piece.
@@ -188,6 +190,49 @@ Every detonator call writes a row: input hash, model name, model version, prompt
 
 This audit log is itself an artifact.  Future you, debugging a false alarm at 3am, will want it.
 
+## The reject review surface
+
+The pattern has a quiet asset most people don't notice until they've lived with it: **the rejects are the corpus.**
+
+Every item the schema validator drops is a small lesson the system paid for.  Throw the lessons away and you've built a detonator chamber that never learns whether it's working.  Keep them, label them, and you've built a regression suite that hardens the pattern against the next model upgrade, schema change, or prompt revision.
+
+So the review surface is not optional.  It's the second half of the design.
+
+### Three reject classes, three different views
+
+Lumping them together makes the page useless.  They're not the same failure:
+
+1. **Schema validation failures** — the detonator emitted JSON the validator rejected: extra field, wrong type, missing required key, free-form string where an enum was demanded.  *Signal:* the model is drifting under input pressure, or being adversarially shaped to escape the schema.  This is the highest-value bucket.
+2. **Regex validation failures** — the JSON shape was fine, but a bounded-string field (a CVE identifier, a product name) failed downstream regex.  *Signal:* the model is confidently emitting bogus identifiers.  Lower stakes than (1), but cheap to learn from and a good early-warning signal for model degradation.
+3. **Heuristic flags** — passed every gate but tripped a sanity rule.  `claim_strength: rumor` paired with `severity_claim: critical`.  `tone: alarmist` with `affected_ecosystem: linux_kernel` and no CVE.  These aren't rejects; they're items the analyzer flagged for eyes-on even though the pipeline approved them.  Different shelf.  Different review queue.
+
+### Per-item review panel
+
+For every reject, surface these fields and nothing else.  Anything more is just attack surface for the reviewer:
+
+- **Source** — URL, fetch timestamp, harvester run ID
+- **Raw input** — collapsed by default; expand to read.  Rendered as `<pre>` only.  Never as HTML.  Never linkified.  *Especially* not linkified.
+- **Detonator output** — the raw model emission, before validation
+- **Failure** — which gate caught it, exact validator error, regex pattern if applicable
+- **Verdict buttons** — `benign — drop` / `interesting — keep for corpus` / `attack — escalate`
+- **Notes** — free-form, human-only.  Never read back into any LLM.  Ever.
+
+The queue view sits above: newest first, filterable by reject class and source, with counts.  No bulk actions in v1 — every reject deserves a human read while we're still learning what the failure shapes look like.
+
+### The verdict buttons are the whole point
+
+`attack — escalate` is the gold one.  Each one becomes a **regression test case** in the detonator's prompt-injection corpus.  Model upgrade?  Run the corpus first.  Schema change?  Run the corpus first.  Prompt revision?  Run the corpus first.  This is how the pattern stays honest as models shift under us.  Without the corpus, the detonator pattern is theory.  With it, it's a system that hardens over time.
+
+`interesting — keep for corpus` is the second-gold one.  Edge cases that weren't attacks but weren't quite right either are the eval set for the *non*-adversarial side of "did the schema do its job?"
+
+`benign — drop` clears the queue and produces no artifact beyond a counter.
+
+### What `secfeed` v1 actually ships for the review surface
+
+A minimal read-only Flask page over the `store.sqlite` reject table, served on localhost behind tailscale.  No auth on v1 — the network is the auth.  Verdict buttons write to a `corpus` table.  That `corpus` table is the file you mount into the test harness next time you tune the detonator prompt or swap the model.
+
+No re-detonate path.  No "retry with hint."  See foundation rule 7.
+
 ## The shape generalizes
 
 Once `secfeed` is built, the same shape carries to every "let an LLM read external stuff" surface across the fleet:
@@ -220,7 +265,9 @@ A prepostmortem should imagine the failure too.  Here's what I'd expect to see i
 
 3. **The analyzer reads raw text "just to confirm."**  Someone debugging a false positive adds a "let me peek at the original" path for the analyzer.  That path becomes load-bearing.  Now the analyzer has the same exposure as the detonator with none of the schema bounding.
 
-If you're reviewing this code six months from now and any of those three has happened, that's the failure mode.  Roll it back.
+4. **The review surface grows a "try again" button.**  Reviewers are tired.  Quarantine is full.  Someone notices the model "would have gotten it right" with a small nudge and adds a button to rerun with a hint.  The first time an attacker discovers the button, they shape inputs that *aim* for quarantine, knowing the second pass with extra context is where their payload lands.  This one is the most insidious of the four because it ships looking like a quality-of-life improvement and the failure mode looks like "the model got smarter at handling our edge cases."
+
+If you're reviewing this code six months from now and any of those four has happened, that's the failure mode.  Roll it back.
 
 ## What I'd want you to take from this even if you never build `secfeed`
 
