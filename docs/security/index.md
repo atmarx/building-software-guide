@@ -59,6 +59,12 @@ This section covers supply chain security: the attacks that target it, the tools
 
     A prepostmortem for any system that lets an LLM read untrusted text.  Read in a chamber.  Output structure.  Validate outside the model.
 
+-   :material-certificate-outline:{ .lg .middle } **[Trust on the Wire](trust/index.md)**
+
+    ---
+
+    Who vouches for whom, why a browser believes a stranger, and what happens when a link in the chain expires.  Certificates, chains, and validation—the trust structure, not the math.
+
 -   :material-database-lock:{ .lg .middle } **[Research Data Security](research-data.md)**
 
     ---

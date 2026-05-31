@@ -128,6 +128,12 @@ nav:
     - Supply Chain Security Practices: security/security-practices.md
     - The LLM Threat Landscape: security/llm-threat-landscape.md
     - The Detonator Pattern: security/detonator-pattern.md
+    - Trust on the Wire:
+      - Who Said You Could Trust That?: security/trust/index.md
+      - The TLS Handshake: security/trust/tls-handshake.md
+      - ACME and Automated Issuance: security/trust/acme.md
+      - Pinning and mTLS: security/trust/pinning-mtls.md
+      - Crypto You'll Actually Call: security/trust/crypto-primitives.md
     - Research Data Security: security/research-data.md
 
   - Practices:
