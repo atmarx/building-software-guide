@@ -255,6 +255,53 @@ A few things this pattern does **not** do, that are worth naming so nobody pins 
 - **It does not protect against a compromised harvester.**  If the source itself is malicious — e.g., a fake Reddit feed that returns crafted JSON — the detonator still gets the content, still emits structured output, and the structured output may say "this is a real exploit" when it isn't.  The pattern protects the *system*, not the *signal*.  Signal integrity is a separate problem (source diversity, cross-referencing, human review of high-stakes items).
 - **It does not scale to "give the LLM agentic powers over untrusted input."**  If you want an LLM that reads untrusted text and *acts* — clicks buttons, makes API calls, executes code — the detonator pattern is not enough.  At that point you're in the deep end of agentic AI safety and the rule is "don't, until you've thought about it for a lot longer than I have."
 
+## Prior art: the chamber has a lineage
+
+I called it the detonator because the mental model earns its keep.  But I'd be lying by omission if I let you think I invented the shape.  I didn't.  This pattern has been named, formalized, and benchmarked by people who got there first, and the honest thing — the thing this whole guide is about — is to tell you where to read the originals.
+
+If anything, finding the prior art *after* sketching the chamber from memory is the reassuring outcome.  When you independently rederive a pattern that three separate research groups also landed on, that's not embarrassment.  That's the pattern being real.
+
+- **The Dual LLM pattern** — Simon Willison, April 2023.  The original, from the same person who coined "prompt injection."  A *privileged* LLM that can use tools but never touches untrusted text, and a *quarantined* LLM that reads untrusted text but has no tools.  The quarantined model hands back symbolic references (`$VAR1`) the privileged model can act on without ever seeing the tainted content.  Our detonator *is* his quarantined LLM.  Our analyzer is his privileged one.  Same wall, different paint.
+- **CaMeL — "Defeating Prompt Injections by Design"** — Google DeepMind, March 2025.  Takes the Dual LLM idea and makes it load-bearing: a privileged LLM emits *code* in a custom interpreter, a quarantined LLM parses untrusted data into structured values, and the system explicitly extracts control flow and data flow from the trusted query so untrusted data can never alter the program.  Benchmarked on AgentDojo.  The honest number — and I want you to sit with it — is that it stopped **67%** of attacks in its first evaluation, not 100%.  More on why that matters below.
+- **"Design Patterns for Securing LLM Agents against Prompt Injections"** — Beurer-Kellner et al., June 2025.  Eleven authors across IBM, Invariant Labs, ETH Zürich, Google, and Microsoft.  This is the catalog.  Six named patterns — Action-Selector, Plan-Then-Execute, LLM Map-Reduce, Dual LLM, Code-Then-Execute, Context-Minimization — each one a different way of doing the same thing we're doing: *constrain what the agent can do after it reads, so that reading malicious text can't become doing malicious things.*  If you build these systems for a living, read this one twice.
+- **StruQ — "Defending Against Prompt Injection with Structured Queries"** — February 2024.  The academic root of "the schema is the wall."  Separate the instruction channel from the data channel structurally, and train the model to only ever take instructions from the first.  This is foundation rule 1 with a citation behind it.
+- **Spotlighting** — Microsoft, 2024.  The defense-in-depth layer *inside* the chamber: delimiting, datamarking, or encoding untrusted text so the model can tell input from instruction.  On GPT-family models it cut indirect-injection success from over 50% to under 2%.  Note what it is and isn't — it hardens the detonator's *prompt*, which I told you above is a wish, not a wall.  A very good wish.  Still downstream of the schema in how much I'd trust it.
+
+The takeaway isn't "look how researched this is."  It's the opposite: **this is settled enough that not knowing it is now a choice.**  Two years ago the chamber was folklore.  Now it's a literature.  If you ship an LLM-reads-untrusted-text system in 2026 without a quarantine boundary, you didn't miss a subtlety — you skipped the reading.
+
+### The honest caveat the literature insists on
+
+CaMeL stopped 67%, not 100%.  That number is the most important thing in this whole section, because it tells you what the chamber is *for*.  The detonator does not make prompt injection impossible.  It makes the **blast radius** of a successful injection small enough to survive.  An attacker who fully captures the detonator can, at most, flip a boolean or claim a fake CVE — annoying, auditable, recoverable.  What they cannot do is reach through a structured field and execute.  That's the win.  Not "injection can't happen."  "Injection can't *matter* past the wall."
+
+And there's a newer wrinkle the 2026 literature is chewing on: structured output is not automatically safe output.  Researchers have demonstrated control-plane jailbreaks that smuggle steering *through* the act of constrained decoding itself.  Which is just foundation rule 1 restated with teeth: a string field is a string field even when the JSON around it is pristine.  The schema bounds *shape*, not *content*.  Keep the strings as data, keep them few, keep them short, never feed them back into a model.
+
+## The other half of the stool: execution isolation
+
+Reread the third bullet of "What this is not": the detonator stops being enough the moment your system *acts* on untrusted input — runs a tool the model picked, evals a proof-of-concept, executes a snippet.  I left that as a warning.  Here's the other half of the answer, because in June 2026 the industry shipped it.
+
+Microsoft released **MXC (eXecution Containers)** — a sandbox for running *untrusted code*.  Model output, plugins, and tool calls run inside a containment backend (Bubblewrap, LXC, Windows Sandbox, Hyperlight microVMs) behind a unified JSON policy: filesystem whitelisting, outbound network filtering, clipboard and UI controls.  OpenAI and Nvidia are onboard.  It is Microsoft staking the claim that *the OS itself should isolate what agents run.*
+
+It does not compete with the detonator.  It completes it.  They're two different walls around two different threats:
+
+| | **Detonator (content isolation)** | **MXC (execution isolation)** |
+|---|---|---|
+| Boundary | Semantic — what *instructions* escape | Operational — what *code* can touch |
+| Mechanism | JSON schema jails the model's output | Kernel/VM jails the process |
+| Threat | Prompt injection steering your logic | Malicious execution compromising the host |
+| Blast radius | A free string reaching a trusted prompt | A process reaching the filesystem or network |
+| Maps to | Willison's quarantined LLM, CaMeL's Q-LLM | seccomp / gVisor / Firecracker, productized |
+
+The full chain for an agent that both *reads* the world and *acts* on it has both walls in series:
+
+```
+untrusted text → [detonator: schema-jail the semantics] → structured intent
+              → [MXC: kernel-jail any execution]        → bounded action
+```
+
+`secfeed` lives entirely in the left box.  It reads and reduces; it never executes; nothing it ingests ever becomes a running process.  It needs the detonator and not MXC.  But `papercheck` the moment it runs a paper's repro code — or any "agent that does things" — needs the right box too, and I'd reach for a hardened sandbox before I rolled my own seccomp profiles.
+
+**The honest caveat, because MXC earns the same skepticism I aimed at our own prompts:** Microsoft's own README says *"No MXC profiles should be treated as security boundaries currently"* and admits *"known cases where policies are overly permissive."*  It shipped at Build 2026 as an early preview for feedback.  So: track it, validate the pattern, do not put it on your critical path until the policies harden.  The point that matters isn't MXC-the-product.  It's that the industry has now independently named *both* legs of the stool — content isolation and execution isolation — within two years of each other.  We argued the first leg from first principles in May.  Microsoft shipped the second in June.  Build serious pipelines with both.
+
 ## What you'd see if it failed
 
 A prepostmortem should imagine the failure too.  Here's what I'd expect to see if the detonator pattern broke in `secfeed`:
