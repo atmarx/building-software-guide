@@ -30,6 +30,20 @@ In February 2021, security researcher Alex Birsan published research demonstrati
 
 He earned over $130,000 in bug bounties from companies whose build systems executed his proof-of-concept code.
 
+## In the Wild: lib-mtop (2026)
+
+Birsan's work was a proof of concept.  Five years later, the same technique showed up as industrial espionage.
+
+In August 2026, researchers disclosed a coordinated campaign of 18 malicious npm packages delivering a cross-platform RAT to developers working with Alibaba's internal `Aone` tooling.[^libmtop]  The entry point was a package called `lib-mtop` — an *unscoped* name matching a private Alibaba package published under the `@ali` scope.  Textbook dependency confusion: the internal package is namespaced, the public collision is not, and a resolver reaching for the bare name finds the attacker's.
+
+Two details make this one worth studying beyond the mechanism.
+
+**The package aged first.**  `lib-mtop` was registered roughly three years before the attack and sat there with a single inert version — no payload, no behavior, nothing to detect.  In late March 2026 the attacker pushed three new versions that turned it into a loader fetching a remote payload with `curl`.  Every "check the publish date, check the download history, is this package established?" heuristic returned green right up until it didn't.  A three-year-old package with a clean history is a three-year-old package with a clean history, not a safe one.
+
+**The target wasn't the package.**  The RAT went after developers inside the Alibaba Group ecosystem.  The 18 packages were a delivery mechanism aimed at a specific engineering org — the same shape as the [Axios](axios-npm.md) compromise, where the package with 70 million weekly downloads was the vehicle and somebody's CI credentials were the objective.  Dependency confusion has graduated from bug bounty technique to targeted access vector.
+
+The defense hasn't changed since 2021.  Scope your internal packages, configure your resolver so private names cannot silently fall through to a public registry, and register the placeholder names you can't scope.  The window between "we should do that" and "someone registered our name" is measured in years, and the attacker is content to wait it out.
+
 ## How It Works
 
 ### Discovery Phase
@@ -142,3 +156,5 @@ Block or alert on unexpected outbound connections from build systems. If your bu
 ---
 
 [^birsan-dependency-confusion]: See [Alex Birsan Dependency Confusion Research](../reference/sources.md#birsan-dependency-confusion)
+
+[^libmtop]: "18 Malicious npm Packages Deliver Cross-Platform RAT to Alibaba Tool Users." The Hacker News. August 2026. https://thehackernews.com/2026/08/18-malicious-npm-packages-deliver-cross.html

@@ -115,6 +115,13 @@ Which leads to the two rules worth pinning above your desk:
 
 That second rule is the whole bridge to the rest of the guide.  The [detonator pattern](../detonator-pattern.md) says *don't trust external input.*  The trust-boundary lessons say *audit what your trusted components trust.*  This section says *know what your code trusts — and when that trust expires.*  Three legs of the same stool.
 
+!!! warning "The corollary: a valid signature answers a narrower question than you think"
+    Everything above is about certificates, but the structure generalizes to every signed thing you install.  A certificate proves *a CA vouched that this key goes with this name* — not that the party behind the name is honest.  A package **provenance attestation** proves *this build came from this pipeline and this commit* — not that the commit was clean.
+
+    That distinction stopped being academic in August 2026, when an attacker took over an npm maintainer's GitHub account, pushed malware to `main`, and let the honest pipeline sign it.  `keyv@6.0.0` reached the registry with valid OIDC and SLSA provenance and a green verified badge.  The worm it carried then minted *fresh, verifiable* attestations for every package it republished.
+
+    Signature verification doesn't eliminate the trust problem.  It relocates it — from "do I trust this artifact?" to "do I trust everyone who can push to the source it was built from?"  That's a better question, and a much smaller one.  It is not zero.  The [keyv / cacheable incident](../../lessons-learned/keyv-worm.md) is the case study.
+
 !!! example "Coming: the lessons-learned capstone"
     The dramatic version of this lives in an active incident — the **Secure Boot certificate cliff of June 2026**, where the 2011 root certificates that anchor boot trust on a huge swath of machines expire, and the mechanism that revokes malicious bootloaders goes stale on every un-migrated box at the exact moment boot-path bugs are dropping.  The fire alarm expires the same month as the fire.
 

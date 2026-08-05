@@ -159,6 +159,7 @@ nav:
       - Trivy / Cisco: lessons-learned/trivy-cisco.md
       - Axios: lessons-learned/axios-npm.md
       - Bitwarden CLI: lessons-learned/bitwarden-cli.md
+      - keyv / cacheable: lessons-learned/keyv-worm.md
     - Build Pipeline Failures:
       - Claude Code: lessons-learned/claude-code.md
     - Ongoing Threats:

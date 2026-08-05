@@ -94,6 +94,12 @@ Critical security incidents that demonstrated the stakes.
 
     A compromised GitHub Action in Bitwarden's CI/CD pipeline shipped a credential harvester to anyone running `npm install -g @bitwarden/cli@2026.4.0`.  C2 routed through a vendor-lookalike domain to evade log review.  *Lesson: the password manager's CLI is the most concentrated bag of credentials on the machine — and the third CI/CD compromise of a security vendor in eight weeks.*
 
+-   :material-check-decagram:{ .lg .middle } **[keyv / cacheable](keyv-worm.md)** (2026)
+
+    ---
+
+    A maintainer account takeover turned npm's caching layer into a self-propagating worm — 420+ package names in hours, persisting through Claude Code and VS Code autostart hooks.  Every malicious release carried valid OIDC and SLSA provenance.  *Lesson: attestation proves where a package was built, not what went into it.  The signature was real.  So was the malware.*
+
 </div>
 
 ## Build Pipeline Failures
@@ -159,6 +165,8 @@ Reading these cases, patterns emerge:
 **Visibility saves you.** Organizations that could answer "are we affected by log4shell?" quickly had SBOMs and vulnerability scanning.  Those that couldn't were scrambling for weeks.
 
 **Attacks are sophisticated.** The xz backdoor took years of social engineering.  SolarWinds compromised a build system.  The Trivy attackers chained together a GitHub Actions footgun, a stolen PAT, incomplete credential rotation, and tag poisoning across multiple repositories before pivoting to downstream targets.  These aren't script kiddies—they're patient, funded, and methodical.
+
+**A signature is not a review.**  Provenance attestations, sigstore signatures, and verified badges answer one question: *was this artifact produced by the pipeline it claims?*  They say nothing about whether the source that pipeline consumed was clean.  The keyv worm shipped with valid OIDC and SLSA provenance because the attacker compromised the repository and let the honest builder do the signing — then generated fresh, verifiable attestations for every package it republished.  Verify signatures.  Just don't mistake verification for safety.
 
 **Pin to immutable references.** Mutable version tags in GitHub Actions, floating version ranges in package managers, `latest` tags in container images—all of these let an attacker substitute malicious code without changing anything you explicitly chose.  Pin to commit SHAs.  Pin to exact versions.  Use `npm ci` in CI, not `npm install`.  If it can change without your knowledge, it will.
 

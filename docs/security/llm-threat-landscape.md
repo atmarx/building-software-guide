@@ -57,6 +57,18 @@ LLMs generate convincing phishing emails, fake maintainer personas, and plausibl
 
 AI tools can analyze build configurations, CI/CD pipelines, and deployment scripts to find injection points.  The Claude Code source leak in early 2026 was a reminder: your build pipeline is source code too, and it's now subject to the same automated scrutiny as your application code.
 
+### Your Agent's Config Is Executable Content
+
+This one is new, and it's already being exploited.
+
+Agent and editor configuration files run code.  `.claude/settings.json` defines hooks that fire on session start.  `.vscode/tasks.json` can declare `runOn: folderOpen`.  `.devcontainer/` builds and executes on attach.  MCP server definitions launch processes.  None of these require you to install anything or run your application — the trigger is *cloning the repository and opening it.*
+
+The [keyv worm](../lessons-learned/keyv-worm.md) planted exactly these two hooks across hundreds of npm packages in August 2026, and the same technique appeared in the April 2026 PyPI compromises before it.  Both editors block automatic task execution in untrusted workspaces by default, which helps — right up until someone marks a repo trusted to stop the prompt from nagging them.
+
+The problem is that these files *read* like configuration.  They're JSON.  They sit next to `.gitignore` and `.editorconfig`.  Reviewers skim them the way they skim a linter config, and nobody has spent fifteen years being trained to distrust them the way they distrust a `postinstall` script.
+
+**Review agent and editor config with the same rigor as a lifecycle script.**  Diff `.claude/`, `.vscode/`, `.devcontainer/`, and MCP definitions on every incoming PR and every cloned repository.  If you run agents across a fleet of repositories, that diff belongs in CI — an unexpected hook appearing in a config file is a high-signal, low-noise alert.
+
 ## What Didn't Change
 
 Before the anxiety sets in — the fundamentals still hold:
@@ -123,7 +135,7 @@ Your CI/CD pipeline is now a first-class attack target:
 - **Minimize secrets in CI** — use short-lived tokens where possible
 - **Review pipeline changes with the same rigor as code changes**
 - **Isolate build environments** — builds shouldn't have access to production
-- **Generate and verify provenance** — [SLSA compliance](security-practices.md#slsa-framework) matters more when attacks are automated
+- **Generate and verify provenance** — [SLSA compliance](security-practices.md#slsa-framework) matters more when attacks are automated, but know its limit: an attestation proves *which pipeline built the artifact*, not that the source it built from was clean.  The [keyv worm](../lessons-learned/keyv-worm.md) shipped malware with valid OIDC and SLSA provenance, and minted fresh attestations for every package it republished.
 
 ```yaml
 # Pin by SHA, not tag
