@@ -79,11 +79,27 @@ Treat any environment that executed an affected release as credential-compromise
 
 **Know whether you have these at all.**  Almost nobody installs `flat-cache` on purpose.  It arrives under ESLint, under build tooling, four levels down a tree you've never printed.  `npm ls flat-cache` is a ten-second question and most teams can't answer it from memory.  This is what [SBOMs](../security/sbom.md) are for, and it's the same lesson [log4shell](log4shell.md) taught in 2021 — the org that can answer "am I affected?" in minutes has already won most of the incident.
 
-**Turn off install scripts.**  npm 12 and later block lifecycle scripts by default; earlier clients don't.  `npm config set ignore-scripts true`, and allowlist the handful of packages that genuinely need to compile something.  This single setting neutralizes stage one of this attack and most of its ancestors.
+**Turn off install scripts.**  npm 12 and later block lifecycle scripts by default; earlier clients don't.  `npm config set ignore-scripts true`.  This single setting neutralizes stage one of this attack and most of its ancestors — see [below](#what-would-have-held) for what it does and doesn't cover.
 
 **Use `npm ci`, and pin with integrity hashes.**  A lockfile with integrity hashes pinned to pre-compromise versions is not glamorous and it would have held here.
 
 **Block the scopes at the proxy.**  If you run a registry proxy, blocking `keyv`, `@keyv`, and `cacheable` until the accounts are confirmed clean is a cheap, reversible control.
+
+## What Would Have Held
+
+Every control that did any work here was configured *before* the incident.  That's not a moral — it's arithmetic.  The worm crossed nine organizations in thirty minutes; the fastest human incident response on the planet loses that race.  So the useful question isn't "how do I respond to this?"  It's "which settings would have made this a non-event?"
+
+Three of them, in order of leverage:
+
+**A release cooldown would have stopped it outright.**  The poisoned versions went up on August 4th and clean releases were restored as `latest` the same day.  A build configured to refuse anything published in the last twenty-four hours never had a window to install the malware — it simply arrived late and found the mess already cleaned up.  Same story for Shai-Hulud in April (detected in ~12 hours) and the 2025 `debug`/`chalk` compromise (~2.5 hours).  One line of config, three incidents.  See [Time as a Control](../security/security-practices.md#time-as-a-control-caching-and-cooldowns).
+
+**Blocking install scripts would have stopped it cold.**  The entire attack chain hangs off a `preinstall` hook.  No hook, no Bun download, no payload.  npm 12 and pnpm 10+ block scripts by default; anything older needs `npm config set ignore-scripts true`.  Be clear-eyed about *why* it worked, though: it worked because this attacker chose a lifecycle hook.  A payload in the module body would have run at `require()` time and this setting would have done nothing.
+
+**A warm cache would have held the line — with an asterisk.**  A pull-through mirror that already had the good versions has nothing to fetch, so a stable build environment behind it never sees the poisoned release.  That's real protection, and it's the reason a private registry earns its operational cost.
+
+But it's a *time* defense, not an integrity defense, and it cuts both ways.  A mirror that warmed after the compromise cached the malware and served it faithfully.  Worse — **your mirror does not receive the unpublish.**  npm yanked the bad versions; every proxy that had already pulled them kept its copy.  There is a real scenario where upstream is clean, the advisories say resolved, and your own infrastructure is the last place still handing out `keyv@6.0.0`.
+
+So the control isn't owning a cache.  It's knowing how to purge one.  Write that runbook before the next incident, not during it.
 
 ## Why It Mattered
 

@@ -139,6 +139,102 @@ When a PR includes lock file changes, review them:
 - Were new dependencies added?
 - Did any dependencies disappear?
 
+## Time as a Control: Caching and Cooldowns
+
+Lock files answer *what am I installing?*  This section answers a different question that most teams never ask: **when am I allowed to install it?**
+
+That turns out to be the control that actually works against a worm.
+
+### Why time is the right axis
+
+Look at how these incidents actually end.  The September 2025 `debug`/`chalk` compromise was resolved in roughly two and a half hours.  Shai-Hulud was detected in about twelve.  The August 2026 [keyv worm](../lessons-learned/keyv-worm.md) had clean releases restored as `latest` the same day it started.[^cooldown-analysis]
+
+Now look at how fast they spread.  The keyv worm crossed nine organizations in about thirty minutes, because self-propagation runs at registry API speed.
+
+Detection is measured in hours.  Propagation is measured in minutes.  You cannot win that race by reacting — by the time an advisory exists, your build either pulled the bad version or it didn't.  But you can *decline to enter the race.*  If your builds simply don't install anything published in the last twenty-four hours, every one of those incidents becomes something you read about rather than something you clean up.
+
+That's the whole idea.  You're not detecting malice.  You're letting the rest of the internet detect it on your behalf, and arriving late on purpose.
+
+### Minimum release age
+
+Every major package manager now ships this control.  Annoyingly, each one picked a different name *and* a different unit — check yours rather than copying from memory:
+
+| Manager | Config key | Unit | File | Since | Default |
+|---|---|---|---|---|---|
+| npm | `min-release-age` | **days** | `.npmrc` | 11.10.0 | none (opt-in) |
+| pnpm | `minimumReleaseAge` | **minutes** | `pnpm-workspace.yaml` | 10.16 | **1440 (1 day) since pnpm 11** |
+| Yarn Berry | `npmMinimalAgeGate` | **minutes** | `.yarnrc.yml` | 4.10.0 | none (opt-in) |
+| Bun | `minimumReleaseAge` | **seconds** | `bunfig.toml` | 1.3.0 | none (opt-in) |
+
+One day, expressed four ways:
+
+```ini
+# .npmrc — npm, in days
+min-release-age=1
+```
+
+```yaml
+# pnpm-workspace.yaml — pnpm, in minutes
+minimumReleaseAge: 1440
+```
+
+```yaml
+# .yarnrc.yml — Yarn Berry, in minutes
+npmMinimalAgeGate: 1440
+```
+
+```toml
+# bunfig.toml — Bun, in seconds
+[install]
+minimumReleaseAge = 86400
+```
+
+If you use [automated update PRs](#automated-update-prs), set the same floor there — Renovate calls it `minimumReleaseAge`.  A cooldown in your installer and a bot that opens a PR the instant a version publishes are working against each other.
+
+### The objection, and the honest answer
+
+"So I'm deliberately not getting security patches for a day?"
+
+Yes.  Take the trade anyway, and understand why it's asymmetric.  A *malicious* release is typically discovered in hours — the cooldown catches it almost every time.  A *legitimate* security patch is racing an exploit window that's usually longer than a day, and if it isn't — an actively-exploited critical — you override the cooldown deliberately for that one package.  Every implementation supports an exception path.  What you're buying is that the default is safe and the exception is a decision someone makes on purpose.
+
+The failure mode you're preventing is the one where nobody made any decision at all.
+
+### Where caching fits
+
+A pull-through cache or private registry mirror — Artifactory, Nexus, Verdaccio, devpi — gives you the same time buffer from a different direction, plus a policy chokepoint:
+
+- **Caching** — faster builds, and a stable build environment stops chasing whatever `latest` became overnight
+- **Availability** — your build doesn't break when upstream does, and a package that gets unpublished is still there ([left-pad](../lessons-learned/left-pad.md) is the reason this bullet exists)
+- **Control** — you can approve packages before use, and block a compromised scope for the whole org with one change during an incident
+
+But be precise about what a cache does and doesn't do, because it's easy to over-claim:
+
+!!! warning "A cache is a time defense, not an integrity defense"
+    **Garbage in, garbage out.**  A cache that warms *before* a compromise protects every build behind it — there's nothing to fetch, so the poisoned version never enters your environment.  A cache that warms *after* the compromise faithfully stores the malware and serves it to everyone.  The cache has no opinion about what it's holding.
+
+    **And the part nobody plans for: your cache does not receive the unpublish.**  When the registry yanks a malicious version, your mirror keeps its copy.  Upstream is clean, advisories say resolved, and your proxy is still the one place in the world happily serving `keyv@6.0.0`.  Caching converts a fast-moving infection into a slow-burning persistence problem.
+
+    Which means the control isn't the cache — it's the **purge runbook**.  Know today, before you need it, how to evict a specific package version from your proxy and how to prove it's gone.  If nobody on your team has ever done that, you don't have this defense.  You have a copy of the problem.
+
+### Blocking install scripts
+
+The other half of what stops this class of attack.  Most registry malware executes through lifecycle hooks — `preinstall`, `install`, `postinstall` — which run automatically when you resolve a package.  You don't have to import it.  You don't have to run your app.  **Resolution is execution.**
+
+The ecosystem finally moved on this:
+
+- **npm 12** disables install scripts by default; lifecycle scripts and implicit `node-gyp` builds are opt-in.[^npm12]
+- **npm 11 and earlier** run them.  Set it yourself: `npm config set ignore-scripts true`
+- **pnpm 10+** blocks them by default, with an `allowBuilds` allowlist for packages that genuinely need to compile.  Don't reach for `dangerouslyAllowAllBuilds` — the name is doing you a favor.
+
+The catch with npm's flag is that it's blunt: `ignore-scripts` disables *all* scripts, including your own project's, and there's no per-package allowlist.  Packages that legitimately compile native code — `node-gyp` consumers, `sharp`, and friends — need an explicit `npm rebuild <package>` after install.  Do that work once and keep the safe default.
+
+!!! danger "`ignore-scripts` is not a force field"
+    It blocks *lifecycle hooks*.  It does not block malicious code in the module body.
+
+    If the payload sits in the package's actual export rather than a `postinstall`, it runs the moment your application calls `require()` or `import`.  The keyv worm used a `preinstall` hook, so blocking scripts would have stopped it cold — but that's a fact about that attacker's choice, not a property of the defense.
+
+    Turn scripts off.  It's the single highest-value line of configuration in this guide.  Then keep the lock file, the cooldown, and the SBOM, because it only closed one door.
+
 ## Artifact Signing
 
 Code signing verifies authenticity: this artifact came from who it claims to come from, and hasn't been modified.
@@ -272,18 +368,11 @@ We aim to respond within 48 hours and patch within 7 days.
 npm ci  # Verifies integrity hashes automatically
 ```
 
-**Consider private registries.** For organizations, mirror approved packages:
+**Set a release cooldown.** The highest-leverage line of config you can add today — see [Time as a Control](#time-as-a-control-caching-and-cooldowns).  One day of delay retroactively neutralizes most registry compromises of the last two years.
 
-- Artifactory
-- Nexus
-- Verdaccio (npm)
-- devpi (Python)
+**Turn off install scripts.** npm 12 and pnpm 10+ do this for you.  Everything older needs `npm config set ignore-scripts true`.
 
-Private registries give you:
-
-- Caching (faster builds)
-- Availability (builds don't break if upstream is down)
-- Control (approve packages before use)
+**Consider private registries.** For organizations, mirror approved packages with Artifactory, Nexus, Verdaccio (npm), or devpi (Python).  Caching, availability, and a single chokepoint where you can block a compromised scope org-wide — with the caveats covered [above](#where-caching-fits), including the purge runbook you need before you need it.
 
 **Monitor for anomalies.** Watch for:
 
@@ -297,16 +386,19 @@ Private registries give you:
 
 - [ ] Lock files in version control
 - [ ] CI installs from lock file
+- [ ] Install scripts disabled (npm 12 / pnpm 10+ by default, otherwise `ignore-scripts`)
+- [ ] Minimum release age set (1 day floor)
 - [ ] Automated vulnerability scanning
 - [ ] 2FA on package registry accounts
 - [ ] Secrets not in source code
 
 ### Better Security
 
-- [ ] Automated dependency update PRs
+- [ ] Automated dependency update PRs — with the same cooldown as your installer
 - [ ] SBOM generation on every build
 - [ ] Lock file changes reviewed in PRs
 - [ ] Private registry mirror
+- [ ] A tested runbook for purging a poisoned version from that mirror
 - [ ] Signed artifacts
 
 ### Advanced Security
@@ -329,3 +421,7 @@ Private registries give you:
 ---
 
 [^slsa]: See [SLSA Framework](../reference/sources.md#slsa)
+
+[^cooldown-analysis]: "Mitigating supply chain attacks." pnpm documentation. https://pnpm.io/supply-chain-security — and "Locking down dependency installs across npm, pnpm, yarn, and bun." Craigory Coppola. May 2026. https://craigory.dev/blog/2026-05-29/package-manager-release-cooldown/
+
+[^npm12]: "Preparing for npm v12: install scripts and non-registry sources become opt-in." GitHub Community Discussion #198547. https://github.com/orgs/community/discussions/198547

@@ -185,6 +185,35 @@ This forces a specific version even if a direct dependency requests something el
 
 ### Supply Chain Security
 
+**Block install scripts.**  The single highest-value setting on this page.  Most npm malware executes from a `preinstall`/`postinstall` hook the moment you resolve the package — you never have to import it.
+
+```bash
+# npm 12+ does this by default. Everything older does not:
+npm config set ignore-scripts true
+
+# Packages that legitimately compile native code need an explicit rebuild:
+npm rebuild sharp
+```
+
+npm's flag is blunt — it disables *all* scripts, including your own project's, and there's no per-package allowlist.  pnpm 10+ handles this better: blocked by default, with an `allowBuilds` allowlist.
+
+Note the limit: this stops lifecycle hooks, not malicious code in the module body.  A payload in the package's exports runs at `require()` time regardless.
+
+**Set a release cooldown.**  Refuse to install anything published in the last day, and let the rest of the internet find the malware for you.  Most registry compromises are caught in hours.
+
+```ini
+# .npmrc — npm 11.10.0+. The unit is DAYS.
+min-release-age=1
+```
+
+```yaml
+# pnpm-workspace.yaml — pnpm 10.16+. The unit is MINUTES.
+# (pnpm 11 defaults this to 1440 already.)
+minimumReleaseAge: 1440
+```
+
+Yarn Berry uses `npmMinimalAgeGate` in minutes; Bun uses `minimumReleaseAge` in seconds.  Every manager picked a different name and unit — check yours.  See [Time as a Control](../security/security-practices.md#time-as-a-control-caching-and-cooldowns) for the reasoning and the trade-offs.
+
 **Verify package provenance:**
 
 npm supports provenance attestations for packages published from CI:
@@ -335,6 +364,8 @@ npm outdated
 
 - [ ] `package-lock.json` committed
 - [ ] Using `npm ci` in CI/CD
+- [ ] Install scripts blocked (`ignore-scripts`, or npm 12+ default)
+- [ ] `min-release-age` set to at least 1
 - [ ] `npm audit` in CI pipeline
 - [ ] No `*` or unbound versions
 - [ ] Direct dependencies explicitly declared
