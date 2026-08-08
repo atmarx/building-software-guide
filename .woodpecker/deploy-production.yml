@@ -5,6 +5,22 @@
 # Caddy site config into /opt/caddy-stack/sites/ and reloads Caddy.
 #
 # Triggers on tag (production releases only).
+#
+# THE "unterminated quoted string" TRAP (killed v1.0.5 AND v1.1.0 — root-caused
+# 2026-08-08, pipeline #42):  Woodpecker pipes this step's generated script into
+# `/bin/sh -e` via STDIN.  busybox ash buffers ~2KB per read, so the tail of a
+# longer script sits unread in the pipe — and any bare `ssh` command DRAINS the
+# shell's stdin while it runs, eating that tail.  When ash refills mid-way
+# through a quoted trace line: "syntax error: unterminated quoted string".
+# Reproduced byte-for-byte against this exact command list.
+#
+# Rules that keep it dead:
+#   - Every ssh that doesn't need stdin gets `-n`.  (The final `bash <
+#     scripts/...` line is safe — its stdin is the script file, not the pipe.)
+#   - The image stays pinned.  This bug hid as "config worked in May, failed in
+#     August" because unpinned alpine:latest re-pulled on May 8 and brought
+#     openssh 10.2, which drains stdin more eagerly than 9.x.  The May revert
+#     (68b5e7a) blamed the command shape; both shapes carried the same bare ssh.
 
 when:
   - event: tag
@@ -17,7 +33,7 @@ depends_on:
 
 steps:
   - name: deploy-production
-    image: alpine:latest
+    image: alpine:3.23  # pinned 2026-08-08 — never float :latest on a prod path (see header)
     environment:
       DROPLET_SSH_KEY:
         from_secret: droplet04_ssh_key
@@ -31,7 +47,7 @@ steps:
       - echo "$DROPLET_SSH_KEY" > ~/.ssh/id_ed25519
       - chmod 600 ~/.ssh/id_ed25519
       - ssh-keyscan -H "$DROPLET_HOST" "$DROPLET_IP" >> ~/.ssh/known_hosts 2>/dev/null
-      - ssh -o StrictHostKeyChecking=accept-new deploy@"$DROPLET_HOST" "mkdir -p /opt/projects/building-software-guide/caddy /opt/projects/building-software-guide/_staged"
+      - ssh -n -o StrictHostKeyChecking=accept-new deploy@"$DROPLET_HOST" "mkdir -p /opt/projects/building-software-guide/caddy /opt/projects/building-software-guide/_staged"
       - rsync -az docker-compose.production.yml deploy@"$DROPLET_HOST":/opt/projects/building-software-guide/_staged/
       - rsync -az caddy/building-software-guide.caddy deploy@"$DROPLET_HOST":/opt/projects/building-software-guide/_staged/
       - ssh -o StrictHostKeyChecking=accept-new deploy@"$DROPLET_HOST" bash < scripts/deploy-production.sh
