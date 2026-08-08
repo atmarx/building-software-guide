@@ -51,6 +51,10 @@ theme:
 
   custom_dir: docs/overrides
 
+# Build-time hooks
+hooks:
+  - hooks/external_links.py
+
 # Plugins
 plugins:
   - search:
@@ -86,6 +90,12 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.keys
+  # Autolinks bare URLs — the reference pages list sources as raw URLs on
+  # their own line, which Markdown does not linkify on its own.
+  - pymdownx.magiclink:
+      repo_url_shortener: false
+      social_url_shortener: false
+      normalize_issue_symbols: false
   - pymdownx.mark
   - pymdownx.smartsymbols
   - pymdownx.superfences:

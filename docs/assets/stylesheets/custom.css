@@ -760,3 +760,56 @@
 .md-typeset details.bug a:hover {
   color: #bbffbb;
 }
+
+/* ==========================================================================
+   External links
+   --------------------------------------------------------------------------
+   The `external` class is applied at build time by hooks/external_links.py to
+   any content link leaving this site.  That hook also sets target="_blank" and
+   rel="noopener noreferrer"; this is purely the visual half.
+
+   The arrow is an SVG mask rather than a text glyph (↗) on purpose: unicode
+   arrows render inconsistently across fonts and some platforms promote them to
+   full-color emoji.  A mask filled with currentColor inherits the link colour
+   everywhere — body text, admonitions, dark mode — with no per-context rules.
+   ========================================================================== */
+
+.md-typeset a.external::after {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.22em;
+  vertical-align: baseline;
+  background-color: currentColor;
+  opacity: 0.55;
+  transition: opacity 125ms;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 6.5h9v9h-2V9.91l-8.79 8.8-1.42-1.42 8.8-8.79H8.5z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 6.5h9v9h-2V9.91l-8.79 8.8-1.42-1.42 8.8-8.79H8.5z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.md-typeset a.external:hover::after,
+.md-typeset a.external:focus::after {
+  opacity: 1;
+}
+
+/* Keep the indicator off chrome that already reads as navigation. */
+.md-typeset .md-button.external::after,
+.md-typeset h1 a.external::after,
+.md-typeset h2 a.external::after,
+.md-typeset h3 a.external::after {
+  display: none;
+}
+
+/* Bare source URLs are long; let them wrap instead of forcing a scrollbar. */
+.md-typeset a.external {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .md-typeset a.external::after { display: none; }
+}
