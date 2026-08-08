@@ -1,4 +1,4 @@
-# keyv / cacheable (2026)
+# keyv / cacheable — "ChainDrop" (2026)
 
 **The Lesson:** The signature was valid.  The provenance attestation was real, minted by GitHub Actions and logged to a public transparency ledger.  The package was malware anyway — because provenance proves *where* a build happened, not *what went into it.*  If your supply chain defense stops at "it's signed," you were never defended.
 
@@ -11,11 +11,22 @@
 
 On August 4, 2026, an attacker gained control of the GitHub account belonging to the maintainer of `keyv` — a key-value storage abstraction that sits, mostly invisibly, under a large fraction of the Node ecosystem's caching layer.  The same maintainer owns `cacheable`, `flat-cache`, `file-entry-cache`, `cache-manager`, and a cluster of related utilities.  Between them, the family accounts for downloads in the hundreds of millions per month.[^wiz]
 
-The attacker pushed malicious files directly to `main` and immediately cut a release.  `keyv@6.0.0` went to npm carrying a `preinstall` hook.  Within roughly thirty minutes, the payload had propagated beyond the original namespaces into packages owned by nine other organizations.[^thn]
+The attacker pushed malicious files directly to `main` and immediately cut a release.  `keyv@6.0.0` hit npm at 09:35 UTC carrying a `preinstall` hook.  The industry settled on a name for what followed: **ChainDrop**, after the Ethereum dead-drop it takes its orders from.[^stepsecurity]
 
-SafeDep's count climbed through the day: 353 poisoned versions across 79 package names, then 1,684 poisoned versions across 420 package names.  Other trackers put the figure higher still.[^thn]  As of this writing the incident is hours old and every number on this page is a floor, not a total.
+Final tally: **2,234 poisoned versions across 444 package names**, spanning twelve-plus organizations.[^safedep]
 
-Analysts tied the payload to the **Shai-Hulud** malware family — the same lineage documented in the April 2026 PyPI compromises, reusing the same editor-hook persistence and the same pinned Bun runtime version.[^thn]  This is not a new tool.  It's a tool that got a bigger target.
+And it did not stay in the caching ecosystem.  Between 10:12 and 10:46 UTC — a thirty-four minute window — eight *other* organizations published most of their namespace, at roughly **one package per second each**:[^safedep]
+
+| Organization | Package names | Poisoned versions |
+|---|---|---|
+| ServiceTitan | 147 | 1,082 |
+| OneReach | 155 | 487 |
+| Ornikar | 47 | 537 |
+| Qlik | 59 | 59 |
+
+Plus Picsart, Deliveroo, ARV-Bedrock, AdminIDE-Stack, and Umacloud.  None of those companies did anything wrong.  Their CI runners installed a caching library, the worm read their npm tokens out of the environment, and it published in their name at machine speed.  A package-per-second cadence isn't an attacker at a keyboard — it's a `for` loop.
+
+Attribution: a descendant of the **"Mini" Shai-Hulud** family, sharing structure with the TeamPCP and antv campaigns, and reusing the editor-hook persistence and pinned Bun runtime documented in the April 2026 PyPI compromises.[^opswat]  This is not a new tool.  It's a maturing one that got a bigger target.
 
 ## The Chain
 
@@ -25,11 +36,17 @@ The loader downloads a standalone **Bun** runtime (v1.3.13) from GitHub, unverif
 
 **Stage two — the payload.**  A 728 KB compiled Bun bundle (`Math_Symbol.js`) that does three jobs:
 
-*Harvest.*  AWS instance metadata (`169.254.169.254`, `169.254.170.2`), cloud provider keys, HashiCorp Vault tokens, Kubernetes service account credentials, GitHub Actions OIDC tokens, npm tokens, database credentials, and private key material.  On CI runners it reads the Actions runner's memory.[^socket]
+*Harvest.*  Over 140 filesystem paths, plus cloud APIs.  AWS instance metadata (`169.254.169.254`, `169.254.170.2`), AWS Secrets Manager and SSM Parameter Store across sixteen regions, HashiCorp Vault and Kubernetes with protocol-aware authentication, GitHub Actions OIDC tokens, npm tokens, SSH keys, database credentials.[^stepsecurity]
 
-*Propagate.*  For every package the stolen npm token can reach: download the tarball, inject the same `preinstall` hook and payload files, recompute the integrity fields, bump the version, `PUT` it back to the registry.  That loop is what turned one compromised account into 420 package names before lunch.[^socket]
+On CI runners it goes further and dumps the Actions runner's memory through `/proc/<pid>/mem`, scanning for `"isSecret":true` — reading the secrets out of the process that was told to keep them.[^stepsecurity]
 
-*Exfiltrate.*  Stolen data committed to attacker-controlled GitHub repositories and shipped out over DNS-resolved destinations.  C2 domains are fetched at runtime from an **Ethereum smart contract** — so the attacker rotates infrastructure by writing to a chain nobody can take down, without ever touching the payload already on your machine.[^thn]
+And it takes your AI tooling's credentials.  `.claude/credentials.json` is on the target list.[^stepsecurity]  The assistant you handed a token to is now a credential store like any other, and this worm knew where it lived.
+
+*Propagate.*  Enumerate every package the compromised account is authorized to publish.  For each: download the current tarball, inject the `preinstall` hook and payload, recompute the integrity fields, bump the version, `PUT` it back — with a freshly minted Sigstore and SLSA provenance bundle attached.[^safedep]  That loop is what turned one account into 444 package names before lunch.
+
+*Exfiltrate.*  Data encrypted with a per-run AES-256-GCM key, committed to attacker-controlled GitHub repositories and shipped over DNS-resolved destinations.[^datadog]
+
+C2 is the part worth studying.  The payload queries an **Ethereum mainnet contract** — `0xE1f2395ee43e45A1556EC6438a88c31B83493103` — through seventy-five public RPC endpoints, and gets back an encrypted list of C2 domains.[^stepsecurity]  There is no server to seize and no domain to sinkhole; the operator rotates infrastructure by writing a transaction to a chain nobody can take down, and every already-infected machine picks up the new address on its next call.  If that fails, it falls back to searching GitHub commits for a literal marker string.  Takedown as a defense strategy does not work against this design, which is precisely the point of building it that way.
 
 ## Why the Provenance Held
 
@@ -43,7 +60,13 @@ The attacker pushed malware to `main` and then triggered that pipeline.  The pip
 
 It gets worse.  The payload ships a **provenance component of its own** — code that builds DSSE envelopes, requests Fulcio certificates, and submits Rekor entries.  The worm doesn't strip attestations off the packages it republishes.  It mints fresh, verifiable ones.[^socket]
 
-So: attestation answers *"was this built by the pipeline it claims?"*  It does not answer *"is the source this was built from the source you reviewed?"*  Those are different questions, and only one of them has a green checkmark next to it.  This is the same shape as the [Trust on the Wire](../security/trust/index.md) rule about certificates — a valid cert proves a CA vouched for a name, not that the party behind the name is honest.  A valid attestation proves a builder vouched for a build.  Signature verification moves the trust problem; it does not solve it.
+So: attestation answers *"was this built by the pipeline it claims?"*  It does not answer *"is the source this was built from the source you reviewed?"*  Those are different questions, and only one of them has a green checkmark next to it.
+
+The week of analysis that followed compressed this into one sentence, and it's the sentence to remember:
+
+> **Provenance proves build origin, not authorization.**[^caio]
+
+Note what the attacker specifically did *not* do.  They had a stolen npm token — they could have published manually.  Instead they compromised the source repositories and triggered the projects' own legitimate GitHub Actions workflows, because a manual publish produces a package with *no* provenance, and in 2026 that stands out.  The trusted-publishing path was the better disguise.  We built a system where signed artifacts look safe and unsigned ones look suspicious, and the attacker read that and chose to sign.  This is the same shape as the [Trust on the Wire](../security/trust/index.md) rule about certificates — a valid cert proves a CA vouched for a name, not that the party behind the name is honest.  A valid attestation proves a builder vouched for a build.  Signature verification moves the trust problem; it does not solve it.
 
 ## The Agent-Era Persistence
 
@@ -135,17 +158,18 @@ The trajectory is the story.  Each incident automates one more step of the previ
 
 ## Timeline
 
-| Date | Event |
+| Date / time (UTC) | Event |
 |------|-------|
-| Apr 2026 | Shai-Hulud family documented in PyPI compromises — same Claude Code/VS Code hooks, same Bun 1.3.13 |
-| Aug 4, 2026 | Maintainer's GitHub account compromised; malicious files pushed directly to `main` |
-| Aug 4, 2026 | `keyv@6.0.0` published with `preinstall` hook — carrying valid OIDC and SLSA provenance |
-| Aug 4, 2026 | Worm crosses into nine other organizations in roughly 30 minutes |
-| Aug 4, 2026 | SafeDep confirms 353 poisoned versions / 79 package names; later revised to 1,684 versions / 420 names |
-| Aug 4, 2026 | Pre-compromise releases restored as `latest` for at least nine packages, including `keyv@5.6.0` |
-| Aug 4, 2026 | Malicious `.claude` and `.vscode` directories still present on `main` at reporting cutoff |
+| Apr 2026 | "Mini" Shai-Hulud documented in PyPI compromises — same Claude Code/VS Code hooks, same Bun 1.3.13 |
+| Aug 4, 09:0x | Maintainer's GitHub account compromised; malicious files pushed directly to `main` |
+| Aug 4, 09:35 | First poisoned publish — `keyv@6.0.0`, with `preinstall` hook and valid OIDC + SLSA provenance |
+| Aug 4, 09:35–10:28 | `keyv`, `cacheable`, `ecto` namespaces fall; 11 "full worm carriers" seeded |
+| Aug 4, 10:12–10:46 | Eight further organizations publish most of their namespace — roughly one package per second each |
+| Aug 4, ~12:10 | Pre-compromise releases restored as `latest` for at least nine packages, including `keyv@5.6.0` |
+| Aug 4, 18:10 | StepSecurity publishes analysis; names the worm **ChainDrop** for its Ethereum dead-drop C2 |
+| Aug 4–8 | Final tally settles at 2,234 poisoned versions across 444 package names, twelve-plus organizations |
 
-*This incident is active.  Counts, package lists, and remediation guidance are moving.  Check current advisories before acting on the specifics above.*
+*Written the day of the incident and revised four days later as the counts settled.  The initial figures on this page were roughly half the final ones — a reminder that during an active supply-chain event, every number you are given is a floor.  No public incident statement from the maintainer, npm, or GitHub had been issued as of this revision.*
 
 ---
 
@@ -168,6 +192,17 @@ bun-dl-*/                    # downloaded Bun runtime staging
 169.254.170.2                # ECS task metadata
                              # Bun runtime pulled from GitHub releases
                              # npm registry token/OIDC API calls
+
+# C2 — Ethereum dead drop (no domain to sinkhole)
+0xE1f2395ee43e45A1556EC6438a88c31B83493103   # mainnet contract
+0x53ed5143                                   # eth_call selector
+                             # queried via ~75 public Ethereum RPC endpoints
+                             # returns AES-256-GCM encrypted C2 domain list
+thebeautifulmarchoftime      # fallback marker, GitHub commit search
+
+# Credential targets worth alerting on
+/proc/<pid>/mem              # Actions runner memory, scanned for "isSecret":true
+~/.claude/credentials.json   # AI assistant tokens
 ```
 
 ---
@@ -177,3 +212,13 @@ bun-dl-*/                    # downloaded Bun runtime staging
 [^socket]: "Popular npm Packages in the keyv and Cacheable Namespaces Compromised in Active Supply Chain Attack." Socket Research Team. August 2026. https://socket.dev/blog/popular-npm-packages-in-the-keyv-and-cacheable-namespaces-compromised-in-active-supply-chain
 
 [^thn]: "Keyv-Linked npm Worm Poisons Hundreds of Packages, Plants Claude Code and VS Code Hooks." The Hacker News. August 4, 2026. https://thehackernews.com/2026/08/keyv-linked-npm-worm-poisons-hundreds.html
+
+[^stepsecurity]: "ChainDrop npm Worm: Bun-loaded CI/CD credential harvester with Ethereum dead-drop C2." StepSecurity. August 4, 2026. https://www.stepsecurity.io/blog/chaindrop-npm-worm
+
+[^safedep]: "keyv and cacheable npm compromise: 400+ packages." SafeDep. August 2026. https://safedep.io/keyv-npm-supply-chain-compromise/
+
+[^opswat]: "Shai-Hulud Returns: ChainDrop Worm Hits npm, Infecting Hundreds of Packages." OPSWAT. August 2026. https://www.opswat.com/blog/shai-hulud-returns-chaindrop-worm-hits-npm-infecting-hundreds-of-packages
+
+[^datadog]: "Worm compromises hundreds of popular npm packages." Datadog Security Labs. August 2026. https://securitylabs.datadoghq.com/articles/npm-worm-compromises-popular-npm-packages/
+
+[^caio]: "ChainDrop Had Valid Provenance. That Is the Enterprise Problem." August 2026. https://caiostrategy.substack.com/p/chaindrop-had-valid-provenance-that — see also Microsoft Security Blog, "ChainDrop supply chain compromise: Anatomy of a self-propagating worm," August 4, 2026, and Unit 42, "ChainDrop: Inside a Self-Propagating npm Worm."

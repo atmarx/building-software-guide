@@ -94,11 +94,11 @@ Critical security incidents that demonstrated the stakes.
 
     A compromised GitHub Action in Bitwarden's CI/CD pipeline shipped a credential harvester to anyone running `npm install -g @bitwarden/cli@2026.4.0`.  C2 routed through a vendor-lookalike domain to evade log review.  *Lesson: the password manager's CLI is the most concentrated bag of credentials on the machine — and the third CI/CD compromise of a security vendor in eight weeks.*
 
--   :material-check-decagram:{ .lg .middle } **[keyv / cacheable](keyv-worm.md)** (2026)
+-   :material-check-decagram:{ .lg .middle } **[keyv / cacheable — "ChainDrop"](keyv-worm.md)** (2026)
 
     ---
 
-    A maintainer account takeover turned npm's caching layer into a self-propagating worm — 420+ package names in hours, persisting through Claude Code and VS Code autostart hooks.  Every malicious release carried valid OIDC and SLSA provenance.  *Lesson: attestation proves where a package was built, not what went into it.  The signature was real.  So was the malware.*
+    A maintainer account takeover turned npm's caching layer into a self-propagating worm — 2,234 poisoned versions across 444 package names in a single morning, reaching the namespaces of ServiceTitan, Deliveroo, Qlik, and Picsart at one package per second.  Every malicious release carried valid OIDC and SLSA provenance, and C2 ran off an Ethereum contract with no domain to sinkhole.  *Lesson: provenance proves build origin, not authorization.  The signature was real.  So was the malware.*
 
 </div>
 
@@ -113,6 +113,12 @@ When the threat isn't an attacker — it's your own release process.
     ---
 
     A missing config line shipped 512,000 lines of proprietary source code to npm via an included source map.  *Lesson: build defaults are not deployment defaults.*
+
+-   :material-content-cut:{ .lg .middle } **[The Script That Ate Itself](self-eating-script.md)** (2026)
+
+    ---
+
+    This guide's own publish pipeline broke for three months while every dashboard stayed green.  An unpinned base image brought a newer `ssh`, which drained the deploy script out of the pipe it was arriving on.  Two wrong root causes — one of them written by an AI, with a proposed fix that would have passed CI while leaving the bug armed.  *Lesson: pin your build environment, exercise your release path, and ask for the reproduction rather than the reasoning.*
 
 </div>
 
@@ -165,6 +171,8 @@ Reading these cases, patterns emerge:
 **Visibility saves you.** Organizations that could answer "are we affected by log4shell?" quickly had SBOMs and vulnerability scanning.  Those that couldn't were scrambling for weeks.
 
 **Attacks are sophisticated.** The xz backdoor took years of social engineering.  SolarWinds compromised a build system.  The Trivy attackers chained together a GitHub Actions footgun, a stolen PAT, incomplete credential rotation, and tag poisoning across multiple repositories before pivoting to downstream targets.  These aren't script kiddies—they're patient, funded, and methodical.
+
+**Not every incident has an attacker.**  The most likely thing to cost you a week is an unpinned base image, a rarely-exercised release path, and a green dashboard measuring the wrong thing.  No adversary, no CVE, nobody negligent — just drift, arriving on a schedule you don't control.  Pin the build environment with the same discipline you pin dependencies.
 
 **A signature is not a review.**  Provenance attestations, sigstore signatures, and verified badges answer one question: *was this artifact produced by the pipeline it claims?*  They say nothing about whether the source that pipeline consumed was clean.  The keyv worm shipped with valid OIDC and SLSA provenance because the attacker compromised the repository and let the honest builder do the signing — then generated fresh, verifiable attestations for every package it republished.  Verify signatures.  Just don't mistake verification for safety.
 
