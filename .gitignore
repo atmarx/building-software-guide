@@ -1,2 +1,12 @@
-.venv
-/assets/imagessite/
+# Build output — mkdocs regenerates this, and the Dockerfile builds it fresh
+# inside the image.  Never commit it.
+site/
+
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# Editor / OS noise
+.DS_Store
+*.swp
