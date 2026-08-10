@@ -98,9 +98,10 @@ Supply chain attacks target different parts of the chain:
 
 Malicious code inserted into legitimate packages:
 
-- **Account takeover** — Attacker gains access to maintainer's credentials ([ua-parser-js](../reference/sources.md#ua-parser-js))
-- **Social engineering** — Attacker becomes a trusted maintainer ([xz utils](../lessons-learned/xz-utils.md), [event-stream](../lessons-learned/event-stream.md))
+- **Account takeover** — Attacker gains access to maintainer's credentials ([ua-parser-js](../reference/sources.md#ua-parser-js), [keyv / ChainDrop](../lessons-learned/keyv-worm.md))
+- **Social engineering** — Attacker becomes a trusted maintainer ([xz utils](../lessons-learned/xz-utils.md), [event-stream](../lessons-learned/event-stream.md)) or manipulates an existing one ([Axios](../lessons-learned/axios-npm.md))
 - **Hostile maintainer** — Maintainer intentionally inserts malicious code ([colors.js](../lessons-learned/colors-js.md))
+- **Self-propagation** — Compromised code harvests publish tokens and republishes itself into other maintainers' namespaces, faster than humans can respond ([keyv / ChainDrop](../lessons-learned/keyv-worm.md))
 
 ### Counterfeit Packages
 
@@ -115,8 +116,11 @@ Packages designed to be mistaken for legitimate ones:
 Attacks on the infrastructure itself:
 
 - **Build system infiltration** — Malicious code injected during build ([SolarWinds](../lessons-learned/solarwinds.md))
+- **CI action compromise** — A trusted third-party build step rewritten under you ([tj-actions](../lessons-learned/tj-actions.md))
+- **Security vendor compromise** — Your scanner, your CI, your password manager's CLI ([Trivy / Cisco](../lessons-learned/trivy-cisco.md), [Bitwarden CLI](../lessons-learned/bitwarden-cli.md)).  These tools run with elevated access by design, which is exactly what makes them worth taking
 - **Registry compromise** — Malicious packages served from legitimate registries
 - **Mirror poisoning** — Tampered packages on mirrors or CDNs
+- **Accidental disclosure** — No attacker required; a build config that ships what it should have excluded ([Claude Code](../lessons-learned/claude-code.md)) or a release path that rots unexercised ([The Script That Ate Itself](../lessons-learned/self-eating-script.md))
 
 ### Vulnerability Exploitation
 
@@ -138,9 +142,11 @@ Attackers have structural advantages in supply chain attacks:
 
 **Scale leverage:** One compromised package can affect millions of users simultaneously.
 
-**Detection difficulty:** Malicious code can be obfuscated, dormant, or targeted at specific victims.
+**Detection difficulty:** Malicious code can be obfuscated, dormant, or targeted at specific victims.  [Notepad++](../lessons-learned/notepadplusplus.md) is the clearest case: hijacked update infrastructure that served the legitimate binary to almost everyone and the malicious one to a chosen few, for six months.  Selective targeting means the population most likely to notice never sees anything wrong.
 
-This doesn't mean defense is futile. It means defense requires strategy, not just tools.
+**Speed asymmetry:** Publishing is automated; response is human.  [ChainDrop](../lessons-learned/keyv-worm.md) republished at roughly one package per second across eight organizations at once.  Detection took hours, which was fast — and still slower than the attack by two orders of magnitude.
+
+This doesn't mean defense is futile. It means defense requires strategy, not just tools.  For what a full quarter of these looks like stacked together, see [Q1 2026: When It All Converged](../lessons-learned/q1-2026.md).
 
 ## Defense in Depth
 

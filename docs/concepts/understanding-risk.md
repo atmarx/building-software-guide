@@ -58,17 +58,25 @@ This isn't hypothetical. The average application has dozens to hundreds of known
 
 *What if this dependency is deliberately malicious?*
 
-The [event-stream](../lessons-learned/event-stream.md) and [xz utils](../lessons-learned/xz-utils.md) incidents showed that attackers can infiltrate legitimate projects. The [SolarWinds](../lessons-learned/solarwinds.md) attack showed they can compromise build systems.
+The [event-stream](../lessons-learned/event-stream.md) and [xz utils](../lessons-learned/xz-utils.md) incidents showed that attackers can infiltrate legitimate projects. The [SolarWinds](../lessons-learned/solarwinds.md) attack showed they can compromise build systems. More recently, [Axios](../lessons-learned/axios-npm.md) showed state actors social-engineering a single maintainer to reach a package with 70 million weekly downloads, and [keyv / ChainDrop](../lessons-learned/keyv-worm.md) showed one account takeover self-propagating into 2,234 poisoned versions across 444 package names in a morning.
 
 Compromise can happen through:
 
 - Maintainer account takeover
 - Social engineering to gain commit access
 - Build system infiltration
+- CI/CD compromise of a trusted vendor ([tj-actions](../lessons-learned/tj-actions.md), [Trivy / Cisco](../lessons-learned/trivy-cisco.md), [Bitwarden CLI](../lessons-learned/bitwarden-cli.md))
 - Typosquatting (malicious packages with similar names)
 - Dependency confusion (internal names matching public packages)
 
-**Mitigation:** Dependency pinning, lock file review, provenance verification, SLSA compliance, limiting dependency count.
+**Mitigation:** Dependency pinning, lock file review, release-age cooldowns, limiting dependency count, and provenance verification — *with its limits understood.*
+
+!!! warning "Provenance is a weaker mitigation than it reads"
+    Older versions of this advice — including earlier drafts of this page — listed "provenance verification, SLSA compliance" without qualification, as though a verified attestation settled the question.  It doesn't.
+
+    Provenance proves an artifact came out of the build pipeline it claims.  It says nothing about whether the source that pipeline consumed was clean.  During ChainDrop, every malicious release carried valid OIDC and SLSA provenance, because the attacker compromised the repository and let the honest builder do the signing.  An organization verifying signatures got a real one.
+
+    Keep verifying — an unsigned artifact is still worse.  Just don't let a green checkmark stand in for the review it isn't.  See [Why the Provenance Held](../lessons-learned/keyv-worm.md#why-the-provenance-held) and [Who Said You Could Trust That?](../security/trust/index.md).
 
 ### Maintainer Risk
 

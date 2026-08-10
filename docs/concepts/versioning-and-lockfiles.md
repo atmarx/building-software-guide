@@ -88,6 +88,10 @@ The `^` means "4.17.0 or higher, but less than 5.0.0." This allows 4.18.0, 4.19.
 
 When you run `npm install`, you might get different versions on different days. That's... not great for reproducibility.
 
+It stopped being only a reproducibility problem a while ago.  A version range is a standing instruction to install code that does not exist yet, from whoever controls that package name at the moment you run it.  When North Korean state actors social-engineered the Axios maintainer and published a malicious release, `^` did the rest — see [Axios](../lessons-learned/axios-npm.md).  When a maintainer account takeover turned npm's caching layer into a self-propagating worm, 2,234 poisoned versions went out in a single morning and every range pointing at them resolved on the next install — see [keyv / ChainDrop](../lessons-learned/keyv-worm.md).
+
+`^` means "automatically install whatever gets published next."  Most days that's a bug fix.
+
 ### Safe Defaults
 
 For production code, prefer tighter constraints:
@@ -101,6 +105,19 @@ npm install --save-exact lodash@4.17.21
 ```
 
 Trade the convenience of automatic updates for the stability of known versions.
+
+### The Specifier Nobody Taught You: Age
+
+Every constraint above answers *which version*.  None of them answers *how old*, and that turns out to be the axis that matters most against a hostile publish.
+
+Malicious versions get caught.  The catching takes hours; the propagation takes minutes.  A build that refuses to install anything published in the last few days sits out that window entirely — not because it evaluated the package, but because it waited long enough for someone else to.
+
+```ini
+# .npmrc — npm 11.10.0+, unit is days
+min-release-age=3
+```
+
+Every major package manager now ships some form of this.  See [Time as a Control](../security/security-practices.md#time-as-a-control-caching-and-cooldowns) for the cross-manager table and the honest limits — most importantly that it delays *every* update, including the security fix you actually wanted.
 
 ## Lock Files Are Not Optional
 
@@ -241,6 +258,8 @@ poetry install  # Uses poetry.lock
 
 `npm install` might update the lock file. `npm ci` uses it as-is.
 
+That distinction is the whole defense.  During the [keyv worm](../lessons-learned/keyv-worm.md), a CI pipeline running `npm ci` against a lock file committed before the compromise never resolved a poisoned version — there was nothing to resolve.  The pipelines that got hit were the ones running `npm install`, which is to say the ones that asked the registry a fresh question on a bad morning.
+
 ### 3. Update Lock Files Intentionally
 
 Don't let CI regenerate lock files. Updates should be deliberate:
@@ -263,6 +282,8 @@ When lock files change, ask:
 - Was this intentional?
 
 Lock file changes can hide surprises—new transitive dependencies, unexpected version jumps, or even supply chain attacks.
+
+That last one isn't hypothetical, and it's worth knowing what it looks like in a diff.  The [keyv worm](../lessons-learned/keyv-worm.md) reached victims through packages most of them had never heard of, one to three hops down; the only visible artifact in a normal workflow was a lock file gaining entries nobody chose.  A reviewer skimming for *"did our direct dependencies change?"* would have passed it.  Read the transitive lines too — they're where this class of attack lives.
 
 ## Vendoring: The Nuclear Option
 

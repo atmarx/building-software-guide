@@ -47,6 +47,11 @@ For a build to be reproducible, you need to control:
 
 Most developers control the bottom two (code and dependencies) and leave the rest to chance.
 
+!!! warning "The layers you didn't pin drift on someone else's schedule"
+    This guide's own publish pipeline broke for three months because of exactly this table.  Code: pinned.  Dependencies: pinned.  Base image: `alpine:latest`.  That image was re-pulled two days after the last good deploy and brought a newer OpenSSH, which changed the behavior of a line that had worked for months.  No commit, no PR, no diff to review — the build environment changed underneath a repository that hadn't.
+
+    See [The Script That Ate Itself](../lessons-learned/self-eating-script.md).  **The build environment is a dependency.**  It's the one with root, your secrets, and your signing keys, and it's usually the only one nobody pinned.
+
 ## Tool Version Management
 
 Before containers, manage runtime versions explicitly.
@@ -208,10 +213,22 @@ Put things that change rarely first, things that change often last.
 
 Smaller images have less attack surface and faster transfers. But alpine can have compatibility issues (musl vs glibc).
 
+### Tags Move. Digests Don't.
+
+Every image in that table is named by a **tag**, and a tag is a pointer someone else can repoint.  `python:3.11-slim` today and `python:3.11-slim` next quarter are different bytes.  `:latest` is the extreme case, but every floating tag has the same property — you are subscribed to changes you will not be told about.
+
+That cuts two ways, and both show up in this guide:
+
+- **Without an attacker.** A re-pulled base image silently changed a CLI tool's behavior and broke a release path for three months.  See [The Script That Ate Itself](../lessons-learned/self-eating-script.md).
+- **With one.** The same mutability in Git tags let a compromised GitHub Action rewrite `v1` across 23,000 repositories, dumping CI secrets into public logs.  See [tj-actions](../lessons-learned/tj-actions.md).
+
+Same defect, different blast radius.  Pin to something immutable and rebuild deliberately, rather than inheriting rebuilds by accident.
+
 ### Security Basics
 
 ```dockerfile
 # Pin the base image with digest (not just tag)
+# The tag can be repointed; the digest is the content.
 FROM python:3.11-slim@sha256:abc123...
 
 # Don't run as root
@@ -346,7 +363,8 @@ The right question isn't "should I use Kubernetes?" It's "what's the simplest th
 - [ ] Multi-stage build if applicable
 - [ ] Layer ordering optimized for caching
 - [ ] No secrets in image
-- [ ] .dockerignore configured
+- [ ] .dockerignore configured — *and verified.*  A missing ignore rule is invisible until the one build that ships what it should have excluded; that's how [Claude Code](../lessons-learned/claude-code.md) put 512,000 lines of proprietary source on npm
+- [ ] No floating tags anywhere on a release path
 
 ### Environment Reproducibility Layers
 
