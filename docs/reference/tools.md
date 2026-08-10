@@ -179,6 +179,26 @@ Where vulnerability information comes from.
 
 ---
 
+## Malicious Package Intelligence
+
+A vulnerability database tells you that a package you trust has a flaw.  These tell you a package was never trustworthy.
+
+That's a different question with a different answer shape — no CVE, no patched version, no upgrade path, just *remove it and rotate whatever it touched* — and most teams only have the first one wired up.  Every case study in [Lessons Learned](../lessons-learned/index.md) involving a hostile publish would have shown up here first.
+
+| Source | Scope | Notes |
+|--------|-------|-------|
+| **OpenSourceMalware** | npm, PyPI, Maven, NuGet, RubyGems, Packagist, crates.io, Go modules, VS Code Marketplace, Open VSX, AI skills registries | Free.  Aggregates GHSA, OSV, and vendor research, then enriches with threat-intel metadata and links packages sharing a publisher |
+| **OSSF malicious-packages** | Cross-ecosystem | OpenSSF's report repository, published in OSV format — machine-consumable, diffable, and the upstream for many `MAL-` records |
+| **OSV** | Cross-ecosystem | Already listed above, but note it carries `MAL-` prefixed malicious package records alongside conventional advisories |
+
+**OpenSourceMalware** — https://opensourcemalware.com/ (docs: https://docs.opensourcemalware.com/)
+**OSSF malicious-packages** — https://github.com/ossf/malicious-packages
+
+!!! warning "These feeds are retrospective"
+    A package appears here after someone caught it.  The [keyv worm](../lessons-learned/keyv-worm.md) published 2,234 versions in a morning; the feeds were accurate by that afternoon and useless at 10:12 UTC.  Treat malicious package intelligence as the thing that tells you whether you were hit, not the thing that stops you from being hit.  Release cooldowns and `ignore-scripts` are what buy you the hours these feeds need.
+
+---
+
 ## Security Frameworks and Standards
 
 Reference materials for security practices.
