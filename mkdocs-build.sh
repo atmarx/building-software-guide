@@ -9,6 +9,7 @@
 #   ./mkdocs-build.sh setup     - Create venv and install dependencies
 #   ./mkdocs-build.sh serve     - Start local dev server
 #   ./mkdocs-build.sh build     - Build static site
+#   ./mkdocs-build.sh audit     - Check link health (broken links + orphan pages)
 #   ./mkdocs-build.sh clean     - Remove site/ directory
 #   ./mkdocs-build.sh shell     - Open shell with venv activated
 
@@ -183,6 +184,10 @@ show_help() {
     echo "  serve       Start local development server (http://127.0.0.1:8000)"
     echo "  build       Build static site to site/ directory"
     echo ""
+    echo "Quality:"
+    echo "  audit       Link health — broken links, and pages nothing argues from"
+    echo "              (pass --all for the full inbound distribution)"
+    echo ""
     echo "Cleanup:"
     echo "  clean       Remove site/ directory"
     echo "  clean-all   Remove site/ and .venv/"
@@ -208,6 +213,15 @@ main() {
             ensure_venv
             check_mkdocs
             serve_site
+            ;;
+        audit)
+            print_header
+            # No venv needed — link-audit.py is stdlib-only by design so it
+            # runs against any book site, not just this one.
+            shift
+            python3 "$SCRIPT_DIR/scripts/link-audit.py" \
+                --corpus concepts security practices appendices \
+                --targets lessons-learned "$@"
             ;;
         clean)
             print_header
