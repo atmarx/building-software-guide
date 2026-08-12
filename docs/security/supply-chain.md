@@ -118,6 +118,7 @@ Attacks on the infrastructure itself:
 - **Build system infiltration** — Malicious code injected during build ([SolarWinds](../lessons-learned/solarwinds.md))
 - **CI action compromise** — A trusted third-party build step rewritten under you ([tj-actions](../lessons-learned/tj-actions.md))
 - **Security vendor compromise** — Your scanner, your CI, your password manager's CLI ([Trivy / Cisco](../lessons-learned/trivy-cisco.md), [Bitwarden CLI](../lessons-learned/bitwarden-cli.md)).  These tools run with elevated access by design, which is exactly what makes them worth taking
+- **Transit through the toolchain** — The compromised tool isn't the target, it's the delivery network.  A poisoned scanner harvests publish tokens from everyone who runs it, which then publish malicious packages to *their* users ([LiteLLM / TeamPCP](../lessons-learned/litellm-teampcp.md) — Trivy to LiteLLM to ~2,500 organizations in five days)
 - **Registry compromise** — Malicious packages served from legitimate registries
 - **Mirror poisoning** — Tampered packages on mirrors or CDNs
 - **Accidental disclosure** — No attacker required; a build config that ships what it should have excluded ([Claude Code](../lessons-learned/claude-code.md)) or a release path that rots unexercised ([The Script That Ate Itself](../lessons-learned/self-eating-script.md))

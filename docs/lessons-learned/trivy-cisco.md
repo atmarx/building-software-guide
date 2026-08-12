@@ -54,6 +54,18 @@ Cisco used Trivy in its CI/CD pipelines.  When their GitHub Actions workflows ra
 
 ShinyHunters, working with TeamPCP, posted extortion demands on March 31 with an April 3 deadline.[^cybernews]
 
+## Cisco Wasn't the End
+
+Cisco is the part that made headlines, because source code went missing and there were extortion demands with a deadline.  It was not the largest consequence of this compromise.
+
+A compromised scanner doesn't harvest one victim.  It harvests everyone who runs it, and it keeps harvesting until every downstream pipeline has rotated.  Trivy sat inside **LiteLLM's** CI/CD workflow for roughly twenty days after the tag rewrite, doing exactly what it was installed to do, and handed over LiteLLM's PyPI publishing tokens.
+
+On March 24, TeamPCP used them to publish two malicious versions of a package that pulls 95 million downloads a month.  They were live for forty minutes and reached roughly 2,500 organizations and 434,000 CI/CD pipelines — an order of magnitude past Cisco.  Three days later they did it again to `telnyx`.
+
+See [LiteLLM / TeamPCP](litellm-teampcp.md).  It's the same crew, the same `tpcp.tar.gz` exfil bundle, and the same `sysmon` persistence — five days later and one hop downstream.
+
+**The scanner was never the target.**  It was the distribution network.
+
 ## The Exposure Window
 
 | Artifact | Compromised Window | Scope |

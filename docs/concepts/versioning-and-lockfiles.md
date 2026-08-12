@@ -260,6 +260,15 @@ poetry install  # Uses poetry.lock
 
 That distinction is the whole defense.  During the [keyv worm](../lessons-learned/keyv-worm.md), a CI pipeline running `npm ci` against a lock file committed before the compromise never resolved a poisoned version — there was nothing to resolve.  The pipelines that got hit were the ones running `npm install`, which is to say the ones that asked the registry a fresh question on a bad morning.
 
+The [LiteLLM compromise](../lessons-learned/litellm-teampcp.md) is the cleanest controlled experiment on this the ecosystem has produced.  Same package, same day, same attacker, two populations:
+
+| How it was installed | Outcome |
+|---|---|
+| Official container image, dependencies pinned | **Untouched** — never resolved the malicious version |
+| Unpinned `pip install litellm` inside a 40-minute window | Full credential exposure |
+
+The malicious versions existed for forty minutes.  Whether that mattered to you came down entirely to whether your install read versions from a lock or asked the registry fresh.
+
 ### 3. Update Lock Files Intentionally
 
 Don't let CI regenerate lock files. Updates should be deliberate:

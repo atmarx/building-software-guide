@@ -69,6 +69,25 @@ The problem is that these files *read* like configuration.  They're JSON.  They 
 
 **Review agent and editor config with the same rigor as a lifecycle script.**  Diff `.claude/`, `.vscode/`, `.devcontainer/`, and MCP definitions on every incoming PR and every cloned repository.  If you run agents across a fleet of repositories, that diff belongs in CI — an unexpected hook appearing in a config file is a high-signal, low-noise alert.
 
+### Your AI Gateway Is a Secrets Store
+
+Nearly every team running more than one model has put a proxy in front of them — LiteLLM, an internal gateway, something with an OpenAI-compatible shape.  The reason is good: applications shouldn't each carry provider credentials, so you centralize them.
+
+Centralizing them is the point, and centralizing them is the risk.  That box holds your OpenAI key, your Anthropic key, your Bedrock and Vertex credentials, and — because it usually runs in a cluster — a Kubernetes service account token.  It is a secrets store.  Almost nobody has it written down as one, which means it's frequently outside the inventory that governs how secrets stores get patched, monitored, and rotated.
+
+In March 2026 TeamPCP published two malicious versions of `litellm` using PyPI tokens stolen from LiteLLM's own CI via the compromised Trivy scanner.  They were live for forty minutes and reached roughly 2,500 organizations.  The payload took environment variables, cloud credentials, and Kubernetes tokens — then used those tokens to create privileged pods.  See [LiteLLM / TeamPCP](../lessons-learned/litellm-teampcp.md).
+
+One mechanism from that incident deserves separate billing, because it generalizes past AI tooling:
+
+!!! danger "In Python, installing is executing"
+    The second malicious version shipped a `litellm_init.pth` file into `site-packages`.  Any line in a `.pth` file beginning with `import` executes **at interpreter startup** — before your code, before any import you wrote, on every `python` invocation in that environment.
+
+    So "we installed it but never imported it" was not a defense.  Neither was "our code doesn't touch that path."  A cron job running `python -c 'print(1)'` was enough.
+
+    This is documented Python packaging behavior, not a vulnerability, and it is available to any package that can write to `site-packages`.  It is the strongest argument in this guide for controls that act *before* installation — [release cooldowns](security-practices.md#time-as-a-control-caching-and-cooldowns), pinned lock files, and pinned images — rather than controls that act at runtime.
+
+**Treat the gateway like a vault.**  Put it in your secrets inventory.  Give it its own rotation schedule.  Scope its Kubernetes service account down to nothing it doesn't need, since a stolen token there buys pods, not just API calls.  And pin it — the official LiteLLM container image was untouched by all of this, because its dependencies were pinned and it never resolved either malicious version.
+
 ## What Didn't Change
 
 Before the anxiety sets in — the fundamentals still hold:
