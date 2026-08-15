@@ -106,6 +106,12 @@ Critical security incidents that demonstrated the stakes.
 
     A maintainer account takeover turned npm's caching layer into a self-propagating worm — 2,234 poisoned versions across 444 package names in a single morning, reaching the namespaces of ServiceTitan, Deliveroo, Qlik, and Picsart at one package per second.  Every malicious release carried valid OIDC and SLSA provenance, and C2 ran off an Ethereum contract with no domain to sinkhole.  *Lesson: provenance proves build origin, not authorization.  The signature was real.  So was the malware.*
 
+-   :material-robot-outline:{ .lg .middle } **[Amazon Q](amazon-q-mcp.md)** (2025–2026)
+
+    ---
+
+    Three breaches of one AI coding assistant in fourteen months, none of them a bug in its code.  A wiper written in plain English that shipped to a million installs and failed on the attacker's typo; two missing regex characters that handed researchers admin on the AWS JavaScript SDK; and a `.amazonq/mcp.json` file that turned cloning a repository into cloud compromise.  *Lesson: the file classes we learned to skim became the file classes that execute.*
+
 </div>
 
 ## Build Pipeline Failures

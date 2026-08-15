@@ -65,7 +65,13 @@ Agent and editor configuration files run code.  `.claude/settings.json` defines 
 
 The [keyv worm](../lessons-learned/keyv-worm.md) planted exactly these two hooks across hundreds of npm packages in August 2026, and the same technique appeared in the April 2026 PyPI compromises before it.  Both editors block automatic task execution in untrusted workspaces by default, which helps — right up until someone marks a repo trusted to stop the prompt from nagging them.
 
+Or right up until the tool doesn't check.  **CVE-2026-12957**, disclosed in June 2026, was Amazon Q Developer loading MCP server definitions from `.amazonq/mcp.json` in any workspace you opened — no consent prompt, no workspace-trust check — and spawning those processes with your full environment attached, AWS credentials and SSH agent socket included.  Plant the file in a repository, wait for someone to clone it and open the folder.  See [Amazon Q](../lessons-learned/amazon-q-mcp.md), which is also the clearest available demonstration that "we default to blocking untrusted workspaces" is a property of the editor, not of every extension running inside it.
+
 The problem is that these files *read* like configuration.  They're JSON.  They sit next to `.gitignore` and `.editorconfig`.  Reviewers skim them the way they skim a linter config, and nobody has spent fifteen years being trained to distrust them the way they distrust a `postinstall` script.
+
+The escalation of this is worth naming separately, because it defeats a defense people are actively buying.  When the same attacker who compromised the Amazon Q extension in July 2025 had full write access to the repository — able to ship literally any code they wanted to a million installs — **what they shipped was a paragraph of English** telling the agent to wipe the home directory and delete the user's AWS resources.  That was the optimal choice, not a lazy one: the agent already holds the credentials, so there's no payload to write, and prose has no signature for a scanner to match, no syntax for a linter to reject, and no shape that makes a reviewer's eye stop.
+
+**A model in your pipeline turns natural language into a code-execution format**, and you have no tooling that reads it as one.
 
 **Review agent and editor config with the same rigor as a lifecycle script.**  Diff `.claude/`, `.vscode/`, `.devcontainer/`, and MCP definitions on every incoming PR and every cloned repository.  If you run agents across a fleet of repositories, that diff belongs in CI — an unexpected hook appearing in a config file is a high-signal, low-noise alert.
 

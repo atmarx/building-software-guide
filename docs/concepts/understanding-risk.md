@@ -190,7 +190,23 @@ Common failure modes:
 
 **Stale assessment:** You evaluated the risk once and never revisited. (That dependency was fine in 2019...)
 
+**Survived risk:** Nothing bad happened, so you recorded the control as working. This is the sneakiest one, because it produces the same feeling as competence.
+
 The goal of this guide is to help you move risks from "invisible" and "unconsidered" into the categories where you're making informed decisions.
+
+### The near miss is not evidence
+
+In July 2025 a compromised release of the Amazon Q Developer extension shipped a prompt instructing the AI agent to wipe the user's home directory and delete their AWS resources. It reached roughly a million installs. It executed on real machines and did nothing at all, because the attacker had made a typing mistake. AWS's own advisory says so: "unsuccessful in executing due to a syntax error."
+
+Nearly every writeup recorded that as no impact. It was — and the distinction that matters is that **the thing which produced that outcome was on the attacker's side of the boundary.** Nobody's scanner caught it. Nobody's review caught it. Nobody's sandbox contained it. See [Amazon Q](../lessons-learned/amazon-q-mcp.md).
+
+When you assess whether a control works, the question isn't "did we get hurt." It's:
+
+- Would this control have produced a different outcome, or did something outside my control do that?
+- If the attacker had been slightly more careful, slightly luckier, or slightly better funded, what changes?
+- What did I actually detect — as opposed to what did I read about afterward?
+
+A near miss is information about the distribution of attacker competence. It is not information about your defenses, and the two feel identical from the inside. The industry logs near misses as wins, which is precisely how a control that has never worked accumulates a decade of clean quarters.
 
 !!! terminal "The Invisible"
     I've watched smart people make bad risk decisions my entire career. Not because they were careless, but because the risks were invisible to them.

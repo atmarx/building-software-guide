@@ -302,6 +302,57 @@ untrusted text → [detonator: schema-jail the semantics] → structured intent
 
 **The honest caveat, because MXC earns the same skepticism I aimed at our own prompts:** Microsoft's own README says *"No MXC profiles should be treated as security boundaries currently"* and admits *"known cases where policies are overly permissive."*  It shipped at Build 2026 as an early preview for feedback.  So: track it, validate the pattern, do not put it on your critical path until the policies harden.  The point that matters isn't MXC-the-product.  It's that the industry has now independently named *both* legs of the stool — content isolation and execution isolation — within two years of each other.  We argued the first leg from first principles in May.  Microsoft shipped the second in June.  Build serious pipelines with both.
 
+## The third leg: the tool call nobody asked the model for
+
+I called it a stool with two legs.  In July 2026 four vendors shipped patches for the same bug at roughly the same time, and it turns out there's a third.
+
+The detonator jails what the model *says*.  MXC jails what the system *runs*.  Both assume a sequence: untrusted text goes in, the model produces something, and the something gets constrained on its way out.
+
+**What if the model never runs?**
+
+| CVE | Product | CVSS | Fixed |
+|---|---|---|---|
+| CVE-2026-18236 | Google ADK for Python (< 2.5.0) | 9.3 | Jul 16, 2026 |
+| CVE-2026-18830 | AWS Bedrock AgentCore | 8.6 | Jul 31, 2026 |
+| CVE-2026-64650 | `@ai-sdk/harness-codex` (≤ 1.0.28) | 6.3 | Jul 10, 2026 |
+| CVE-2026-64651 | `@ai-sdk/harness-opencode` (≤ 1.0.27) | 6.3 | Jul 10, 2026 |
+
+Researchers Hedi Ingber and Aviyam Ivgi found the same defect in all four: **the runtime received data shaped like a model-generated tool call and treated it as authoritative.**  An attacker who can put a message into the conversation history writes a tool-use block by hand.  The harness reads the transcript, sees what looks like the model's decision to call a tool, and calls it.
+
+Google's variant is the most legible: CVE-2026-18236 is *confirmation forgery* — the attacker fabricates the user's approval of a tool call.  A second ADK flaw let resumable-mode accept user-authored function calls as tool instructions outright.
+
+Think about what this removes from the authorization chain.  Not one guardrail — the entire layer:
+
+- The system prompt never applied, because no prompt was ever assembled.
+- Content filters never ran, because there was no completion to filter.
+- The model's own judgment — the thing every "we told it not to" defense rests on — was never consulted.
+- **And the detonator never fired, because a schema that constrains model output does nothing to input the model never produced.**
+
+This is the failure mode that most embarrasses the way people talk about agent safety.  A year of argument about whether models can be trusted to refuse, and the answer here is that the model wasn't in the room.  You can run the most alignment-hardened model on earth behind a harness that accepts forged tool calls and the model's properties are simply not load-bearing.
+
+So the third leg is **provenance**: the harness must be able to establish that a tool call actually came from the model it claims to have come from, and must refuse to execute one that didn't.
+
+- Never reconstruct tool-call state from data that crossed a trust boundary.  If conversation history round-trips through a client, a database other things write to, or a resumable-session blob, treat every tool-use block in it as attacker-controlled until proven otherwise.
+- Bind tool calls to the completion that produced them, server-side, rather than inferring them from transcript shape.
+- Treat "the message history is trusted" as an assumption to be *verified in your deployment*, not inherited from the framework.
+
+!!! danger "The one still open as of this writing"
+    AWS fixed AgentCore's managed `InvokeHarness` API server-side on July 31, 2026, and no customer action was needed.  But AgentCore is built on the open-source **Strands** Python harness, and Strands still carries the model-skip logic.
+
+    AWS classified that as a shared-responsibility matter rather than issuing a separate CVE, and addressed it with documentation advising developers to build message history only from trusted sources.
+
+    That is a defensible call and it is also the exact seam where this class of bug lives.  If you run Strands — or any agent harness — directly rather than through the managed service, **the fix that shipped is not one you received.**  Go read how your harness decides a tool call is genuine.  The answer is frequently that it doesn't.
+
+The revised chain, with all three walls:
+
+```
+untrusted text → [provenance: did the model actually ask for this?] → authentic intent
+              → [detonator:   schema-jail the semantics]            → structured intent
+              → [MXC:         kernel-jail any execution]            → bounded action
+```
+
+`secfeed` is unaffected by this leg for the same reason it's unaffected by MXC — it has no tools to call.  That is not a coincidence, and it's the argument for the whole design: **the surest way to survive a forged tool call is to have no tools worth forging.**  Every capability you hand an agent is a capability someone else can try to invoke without it.  For the case where a shipping product got this wrong in the other direction, see [Amazon Q](../lessons-learned/amazon-q-mcp.md) — an extension that spawned whatever processes a repository named, with the user's credentials attached.
+
 ## What you'd see if it failed
 
 A prepostmortem should imagine the failure too.  Here's what I'd expect to see if the detonator pattern broke in `secfeed`:

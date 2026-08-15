@@ -422,6 +422,49 @@ AI-generated configuration files are particularly prone to anti-patterns:
 
 When AI generates configuration—Dockerfiles, .env files, CI/CD pipelines—review every value. The AI doesn't know your environment, your security requirements, or your deployment targets. It's pattern-matching from training data, which may include examples with exposed secrets, development defaults in production configs, or outdated patterns. See [Vibe Coding](../concepts/vibe-coding.md) for more.
 
+### Configuration That Executes
+
+Everything above this line treats configuration the way it has behaved for thirty years: values that a program reads, where the program holds the agency and the file holds parameters. That is why it's correct to review code carefully and skim config.
+
+A growing class of file breaks the deal. It looks like configuration, sits next to configuration, and is JSON — but reading it starts a process:
+
+| File | What reading it does |
+|---|---|
+| `.vscode/tasks.json` | `runOn: folderOpen` executes on open |
+| `.devcontainer/` | Builds and runs a container on attach |
+| `.claude/settings.json` | Defines hooks that fire on session start |
+| `.amazonq/mcp.json`, `.mcp.json` | Names MCP servers to launch as local processes |
+
+None of these require installing a dependency or running the project. The trigger is cloning the repository and opening the folder.
+
+In June 2026, CVE-2026-12957 showed what that costs when a tool skips the trust check: Amazon Q Developer auto-loaded `.amazonq/mcp.json` from any open workspace with no consent prompt, and the processes it spawned inherited the developer's full environment — AWS credentials and SSH agent socket included. See [Amazon Q](../lessons-learned/amazon-q-mcp.md).
+
+**The rule:** a file that names something to run is code, whatever its extension. Diff these on every incoming PR and every repository you clone, and treat a new one appearing with the same alarm as a new `postinstall` script.
+
+### Unanchored Patterns in Allow-Lists
+
+If a config value is a regex that decides who or what is trusted, anchor it. Every time.
+
+```python
+# WRONG — matches any string CONTAINING an approved ID
+ALLOWED_ACTOR = r"1234567|7654321"
+
+# RIGHT — matches only those IDs
+ALLOWED_ACTOR = r"^(1234567|7654321)$"
+```
+
+Without `^` and `$`, a regex engine doesn't look for a string that matches the pattern — it looks for one that *contains* it. The allow-list silently becomes a substring search, and it keeps behaving correctly for every input except a crafted one.
+
+AWS shipped exactly this in the CodeBuild webhook filters guarding four public repositories. GitHub account IDs are sequential, so an old maintainer's seven-digit ID eventually appears as a substring inside a newly issued nine-digit one — roughly every five days. Wiz registered such an account and obtained a token with full admin over the AWS SDK for JavaScript.
+
+This is the anti-pattern worth internalizing, because it is not really about regex:
+
+- It reviews clean. The line looks like an allow-list and reads like one.
+- It tests green. Every approved actor passes; every obviously-wrong one fails.
+- It fails open. A misconfigured *deny* rule blocks someone and you hear about it in an hour. A misconfigured *allow* rule grants access and nobody hears anything, possibly for years.
+
+**Validate trust-deciding config the way you validate input.** If your config schema (see [Validation](#validation) above) accepts a regex used for authorization, make the validator reject unanchored patterns outright — that's a five-line check that would have closed this.
+
 ## Feature Flags
 
 Feature flags let you enable/disable functionality without deploying new code.
