@@ -10,3 +10,7 @@ __pycache__/
 # Editor / OS noise
 .DS_Store
 *.swp
+
+# Working drafts — institutional documents, pitches, things not yet
+# decided.  Promote into docs/ deliberately or not at all.
+drafts/
