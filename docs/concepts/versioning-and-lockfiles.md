@@ -173,6 +173,8 @@ $ pip install -r requirements.txt  # (using lock)
 | **Cargo** | `Cargo.lock` | Rust's lock file |
 | **Go** | `go.sum` | Hash verification |
 
+The table gives you the filename.  What it can't give you is each ecosystem's temperament — why `go.sum` verifies against a public checksum database while `requirements.txt` verifies nothing, or why Cargo got this right on the first release and Python is still arguing about it.  Those differences decide what your lock file actually buys you.  The appendices take them one at a time: [Python](../appendices/python.md), [Node and npm](../appendices/node-npm.md), [Go](../appendices/go.md), [Rust](../appendices/rust.md).
+
 ### Python's Lock File Problem
 
 Python's ecosystem is fragmented. pip doesn't have a native lock file—`requirements.txt` is typically used, but it's weak:

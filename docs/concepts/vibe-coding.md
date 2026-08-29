@@ -135,6 +135,8 @@ If you don't know how to code, your AI-produced code will show it. A skilled dev
 
 It's easier for a bad contractor to destroy with a hammer than it is for a good one to build. Give that same contractor a nail gun, and destruction becomes even faster.
 
+This chapter is about the case where the skill isn't there yet.  If it is — if you're an experienced developer using AI to move faster rather than to think for you — the failure modes are different ones, and that chapter is [Power Tools](power-tools.md).  Same nail gun, different hands.
+
 The AI makes you more productive at whatever you're doing—including making mistakes:
 
 - **If you understand code review**, AI helps you write code faster that you then review
@@ -184,6 +186,8 @@ Treat AI output as a pull request from an untrusted contributor:
 - [ ] Do the suggested packages actually exist?
 - [ ] Are there security implications?
 - [ ] Does this follow our project's patterns?
+
+If you don't already have a review habit to borrow from, build one first.  [Development Practices](../practices/development-practices.md) covers what code review is actually for and carries a dependency-change checklist that predates AI entirely — which is exactly why it still applies to it.
 
 ### Freeze After Generation
 

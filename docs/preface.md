@@ -61,4 +61,6 @@ If you want to understand what can go wrong, the [Lessons Learned](lessons-learn
 
 Whatever path you take, don't try to absorb everything at once. This guide is a reference. Read what you need, bookmark the rest, and come back when questions arise.
 
+If a term goes past that you don't recognize, the [Glossary](reference/glossary.md) is the fast answer — most terms also surface as tooltips where they're first used.  And when this guide stops being enough, [Further Reading](reference/further-reading.md) is where it hands you off to people who go deeper.
+
 The goal isn't to know everything. It's to know enough to ask the right questions.

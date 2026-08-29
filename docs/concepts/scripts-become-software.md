@@ -231,6 +231,8 @@ Before attaching code to a paper:
 - [ ] Are random seeds set for reproducibility?
 - [ ] Is there a DOI or persistent identifier?
 
+Every item on that list has a longer answer.  [For Researchers](../appendices/for-researchers.md) is the appendix version — reproducibility requirements, sensitive-data compliance, and archiving for the decade *after* the paper.  If the code is going public rather than just being attached to a submission, [Publishing Your Code](../practices/publishing-your-code.md) covers what changes the moment a stranger can install it.
+
 !!! terminal "Tuesday"
     I've seen too many research projects become archaeological expeditions. A paper from three years ago needs correction. The original code exists, somewhere, but: the grad student who wrote it is now a professor across the country, the server it ran on was decommissioned, the Python version it needs hasn't been available for two years, and half the dependencies have been removed from PyPI.
 

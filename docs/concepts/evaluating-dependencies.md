@@ -314,6 +314,8 @@ After evaluation, you'll have a sense of the risk. Now weigh it against the bene
 | Low (saves little work) | Low | Consider writing yourself anyway |
 | Low | Medium or High | Don't use it |
 
+That matrix is for one package.  When the decision is a framework rather than a library, the evaluation runs longer and the exit cost dominates everything else — see [Choosing Frameworks](../practices/choosing-frameworks.md).  And the mechanics of *how* you check — where checksums live, what the audit command is, whether the registry verifies anything at all — are per-ecosystem: [Python](../appendices/python.md), [Node and npm](../appendices/node-npm.md), [Go](../appendices/go.md), [Rust](../appendices/rust.md).
+
 ### Document Your Decision
 
 For critical dependencies, document why you chose them:

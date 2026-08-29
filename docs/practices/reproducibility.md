@@ -248,6 +248,8 @@ The image is a snapshot. `myproject:v1.0.0` will behave the same today and in fi
 
 Research has additional reproducibility requirements: the ability to verify results, replicate experiments, and build on prior work.[^papers]
 
+The context around those requirements — grant timelines, IRB constraints, the analysis that outlives the student who wrote it — is in [For Researchers](../appendices/for-researchers.md).  This section is the mechanics.
+
 ### Data Versioning
 
 Code is versioned by git. Data needs versioning too.

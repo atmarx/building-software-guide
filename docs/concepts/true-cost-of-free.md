@@ -185,6 +185,8 @@ Use a library when:
 | Maintenance burden | One-time | Ongoing |
 | Bus factor | Only you need it | Others depend on it |
 
+That framework scales down to a single function.  It does not scale up cleanly.  A framework isn't a dependency you swap out on a Tuesday — it's a bet on one maintainer group for the life of the project, and the exit cost, not the install cost, is what you're actually signing.  [Choosing Frameworks](../practices/choosing-frameworks.md) is this same decision at that size.
+
 !!! note inline end "It's Not Just Code"
     Dependencies aren't just packages. Images, fonts, datasets, and documentation all come with licenses—and all carry hidden costs. That Creative Commons image you grabbed? Check the license. That Stack Overflow snippet? It's CC BY-SA, which has attribution requirements. The same thinking applies: *what are you pulling in, and what obligations come with it?*
 

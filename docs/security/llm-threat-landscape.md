@@ -192,6 +192,8 @@ If you're a researcher or small team, this might feel overwhelming.  A few groun
 
 **Lean on your institution.**  University IT security teams, institutional vulnerability scanning, and managed CI/CD reduce the burden on individual researchers.  Use what's provided before building your own.
 
+**Take the research-specific version.**  The pressures here aren't the ones a security team writes for — [For Researchers](../appendices/for-researchers.md) translates all of this into grant timelines, sensitive-data compliance, and code that has to still run when the paper is cited five years from now.  If you want to go past what this guide covers, [Further Reading](../reference/further-reading.md) is where it hands you off.
+
 **Don't security-theater yourself into paralysis.**  Perfect security doesn't exist and never did.  Do the basics well: update dependencies, use lock files, scan for vulnerabilities, don't commit secrets.  That puts you ahead of 90% of targets.
 
 !!! terminal "The New Normal"

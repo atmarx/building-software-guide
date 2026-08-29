@@ -20,6 +20,8 @@ A secret is any piece of information that grants access or capability:
 
 If someone finding this value would be bad, it's a secret.
 
+Note which line is on that list: *encryption keys*.  Password hashes aren't, and that distinction is load-bearing.  It's also the single most common thing people get backwards — encrypting a password they should have hashed, hashing something they later needed to read back.  [Crypto You'll Actually Call](trust/crypto-primitives.md) sorts out which operation you actually wanted.
+
 ## Where Secrets Go Wrong
 
 ### Hardcoded in Source Code

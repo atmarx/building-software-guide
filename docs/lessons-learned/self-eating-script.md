@@ -120,6 +120,8 @@ Plus a comment in the file explaining the trap, so that the next person to encou
 
 That generalizes well past this incident.  The failure mode of a confident analysis is not that it's obviously wrong — it's that it's *almost* right, internally consistent, and pointed one layer off.  Ask for the reproduction, not the reasoning.
 
+Which is a code review problem wearing a CI costume.  The habit that catches this is the one in [Development Practices](../practices/development-practices.md): review the change, not the explanation of the change.
+
 !!! terminal "The Boring Kind"
     Most of this section is attackers.  Nation-states, worms, stolen tokens, patient social engineering.  Those are the incidents that get written up.
 
