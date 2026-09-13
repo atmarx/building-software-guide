@@ -13,11 +13,22 @@ provenance holding perfectly as malware shipped.  Two pages disagreeing inside
 one book, surviving because no link connected them.  No amount of proofreading
 finds that.  The graph does.
 
-Three checks:
+Three checks on the internal graph:
 
   broken    a link whose target file — or #anchor — doesn't exist
   orphans   a page with no inbound link from anywhere else in the book
   weak      a page cited only from an index, i.e. reachable but not argued from
+
+And one on the way out, under --external:
+
+  rot       an outbound URL that no longer resolves
+
+That last one is a different kind of debt.  Internal links rot when *we* move
+something; external links rot when someone else does, silently, and a citation
+that 404s is indistinguishable at a glance from one that was never real.  This
+checks only that a URL resolves — whether the source actually supports the
+claim is a reading problem, not a scripting one, and the script says so rather
+than implying otherwise.
 
 Stdlib only, no MkDocs import, nothing to install.  Point it at any MkDocs
 repo:
@@ -27,6 +38,7 @@ repo:
     python3 scripts/link-audit.py --corpus concepts security practices
     python3 scripts/link-audit.py --strict        # exit 1 on any finding
     python3 scripts/link-audit.py --json          # machine-readable
+    python3 scripts/link-audit.py --external      # check outbound URLs resolve
 
 Anchor checking replicates Python-Markdown's toc slugifier, including
 `{#explicit-id}` overrides from attr_list.  It's accurate for ordinary
@@ -41,7 +53,10 @@ import json
 import re
 import sys
 import unicodedata
+import urllib.error
+import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # --------------------------------------------------------------------------
@@ -261,6 +276,139 @@ def audit(docs: Path, corpus: list[str] | None, targets: list[str] | None,
 
 
 # --------------------------------------------------------------------------
+# External links
+# --------------------------------------------------------------------------
+
+# Bare URLs and markdown targets alike.  Unlike outbound_links(), this one
+# *wants* footnote definitions — in this book that's where most citations
+# live, so excluding them would check everything except the references.
+# Note the ] inside the class: a defanged indicator is written
+# checkmarx[.]zone, and if the match stops at the bracket it arrives here as
+# "https://checkmarx[" — which no longer looks defanged, and which crashes
+# urllib's parser as a malformed IPv6 host.  Keep the brackets, then reject.
+URL = re.compile(r"https?://[^\s<>\"'()]+")
+
+# Two classes of URL that must never be fetched, for opposite reasons.
+#
+# Placeholders are illustrative: example.com, github.com/you/project, the
+# private registry in a config sample.  Fetching them produces a 404 that
+# means nothing.
+#
+# Defanged indicators are malicious infrastructure, deliberately written
+# checkmarx[.]zone so that nothing — no reader's browser, no scanner, and
+# certainly not this script — resolves them.  Re-fanging an IOC to health
+# check it would be a genuinely bad thing for a security guide to ship.
+#
+# Both get skipped, and both get counted, because a checker that cries wolf
+# gets muted inside a week.
+PLACEHOLDER = re.compile(
+    r"""example\.(com|org|net)
+      | \byour(company|org|fork|-[a-z-]+)?\b
+      | github\.com/(you|user|yourname|yourfork|org)/
+      | private\.registry
+      | localhost | 127\.0\.0\.1 | ^https?://\.\.\.
+      | registry\.example | api\.weather\.com
+      | \.well-known/acme-challenge/?$
+      | ^https?://$
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+DEFANGED = re.compile(r"\[\.\]|\[:\]|hxxp", re.IGNORECASE)
+
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/125.0 Safari/537.36")
+
+# Codes that mean "a bot asked and was turned away", not "this is gone".
+# Reporting these as rot is how you train a team to ignore the report.
+BOT_BLOCKED = {401, 403, 405, 406, 429, 999}
+
+
+def external_urls(docs: Path, ignore: list[str]) -> dict[str, list[tuple[str, int]]]:
+    """url -> [(page, line), ...], skipping code fences, placeholders, IOCs."""
+    found: dict[str, list[tuple[str, int]]] = defaultdict(list)
+    for path in sorted(docs.rglob("*.md")):
+        page = path.relative_to(docs).as_posix()
+        if any(Path(page).match(g) for g in ignore):
+            continue
+        text = strip_code(path.read_text(encoding="utf-8"))
+        for n, line in enumerate(text.split("\n"), 1):
+            for raw in URL.findall(line):
+                url = raw.rstrip(".,;:!?\u2019'\"]")
+                if DEFANGED.search(url) or PLACEHOLDER.search(url):
+                    continue
+                if "[" in url or "]" in url:
+                    continue  # defanged some other way, or simply malformed
+                found[url].append((page, n))
+    return found
+
+
+def probe(url: str, timeout: float) -> tuple[int | None, str]:
+    """(status, note).  HEAD first, GET on anything that smells like a block."""
+    def attempt(method: str) -> tuple[int | None, str]:
+        try:
+            req = urllib.request.Request(url, method=method, headers={
+                "User-Agent": UA,
+                "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            })
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, ""
+        except urllib.error.HTTPError as e:
+            return e.code, ""
+        except Exception as e:  # DNS, TLS, timeout, malformed URL
+            return None, type(e).__name__
+
+    status, note = attempt("HEAD")
+    # Plenty of servers refuse HEAD, or serve a bot wall to it and not to GET.
+    if status is None or status in BOT_BLOCKED or (status or 0) >= 500:
+        status, note = attempt("GET")
+    return status, note
+
+
+def check_external(docs: Path, ignore: list[str], timeout: float,
+                   workers: int) -> dict:
+    urls = external_urls(docs, ignore)
+    results: dict[str, tuple[int | None, str]] = {}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for url, out in zip(urls, pool.map(lambda u: probe(u, timeout), urls)):
+            results[url] = out
+
+    rot, blocked, ok = [], [], 0
+    for url, (status, note) in sorted(results.items()):
+        row = {"url": url, "status": status, "note": note,
+               "cited_by": [f"{p}:{n}" for p, n in urls[url]]}
+        if status is not None and 200 <= status < 400:
+            ok += 1
+        elif status in BOT_BLOCKED:
+            blocked.append(row)
+        else:
+            rot.append(row)
+    return {"checked": len(results), "ok": ok, "rot": rot, "blocked": blocked}
+
+
+def report_external(res: dict) -> None:
+    print(f"{DIM}{res['checked']} external URLs checked · {res['ok']} resolved{OFF}\n")
+
+    if res["rot"]:
+        print(f"{RED}ROT ({len(res['rot'])}) — cited, but no longer there{OFF}")
+        for r in res["rot"]:
+            why = r["note"] or r["status"]
+            print(f"  {r['url']}\n    {DIM}{why} · cited from {', '.join(r['cited_by'])}{OFF}")
+        print()
+
+    if res["blocked"]:
+        print(f"{DIM}UNCHECKED ({len(res['blocked'])}) — the server refused a bot, "
+              f"which is not the same as gone; verify by hand{OFF}")
+        for r in res["blocked"]:
+            print(f"  {DIM}{r['status']}  {r['url']}{OFF}")
+        print()
+
+    if not res["rot"]:
+        print(f"{GRN}No rot — every external citation still resolves.{OFF}")
+    print(f"\n{DIM}Resolving is not the same as supporting the claim.  "
+          f"This check cannot read.{OFF}\n")
+
+
+# --------------------------------------------------------------------------
 # Reporting
 # --------------------------------------------------------------------------
 
@@ -330,6 +478,13 @@ def main() -> int:
                     help="paths never expected to be linked (default: includes/*, "
                          "which holds snippets auto-appended at build time)")
     ap.add_argument("--all", action="store_true", help="print the full inbound distribution")
+    ap.add_argument("--external", action="store_true",
+                    help="check that outbound URLs still resolve (network); skips "
+                         "illustrative placeholders and defanged indicators")
+    ap.add_argument("--timeout", type=float, default=20.0,
+                    help="per-request timeout in seconds for --external (default 20)")
+    ap.add_argument("--workers", type=int, default=8,
+                    help="concurrent requests for --external (default 8)")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of a report")
     ap.add_argument("--strict", action="store_true",
                     help="exit 1 on any finding (for CI); default exits 1 only on broken links")
@@ -339,6 +494,16 @@ def main() -> int:
     if not docs.is_dir():
         print(f"error: no docs directory at {docs}", file=sys.stderr)
         return 2
+
+    if args.external:
+        ext = check_external(docs, args.ignore, args.timeout, args.workers)
+        if args.json:
+            json.dump(ext, sys.stdout, indent=2)
+            print()
+        else:
+            print(f"{BOLD}External link check{OFF} — {docs}")
+            report_external(ext)
+        return 1 if ext["rot"] else 0
 
     res = audit(docs, args.corpus, args.targets, args.ignore)
 

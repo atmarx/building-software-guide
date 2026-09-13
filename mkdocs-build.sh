@@ -10,6 +10,7 @@
 #   ./mkdocs-build.sh serve     - Start local dev server
 #   ./mkdocs-build.sh build     - Build static site
 #   ./mkdocs-build.sh audit     - Check link health (broken links + orphan pages)
+#   ./mkdocs-build.sh links     - Check outbound URLs still resolve (network)
 #   ./mkdocs-build.sh clean     - Remove site/ directory
 #   ./mkdocs-build.sh shell     - Open shell with venv activated
 
@@ -187,6 +188,9 @@ show_help() {
     echo "Quality:"
     echo "  audit       Link health — broken links, and pages nothing argues from"
     echo "              (pass --all for the full inbound distribution)"
+    echo "  links       Citation rot — outbound URLs that no longer resolve."
+    echo "              Needs network.  Skips placeholders and defanged IOCs."
+    echo "              Resolving is not the same as supporting the claim."
     echo ""
     echo "Cleanup:"
     echo "  clean       Remove site/ directory"
@@ -222,6 +226,15 @@ main() {
             python3 "$SCRIPT_DIR/scripts/link-audit.py" \
                 --corpus concepts security practices appendices \
                 --targets lessons-learned "$@"
+            ;;
+        links)
+            print_header
+            # Also stdlib-only, also no venv.  Separate from `audit` because
+            # this one talks to the network and answers a different question:
+            # audit asks whether the book coheres, links asks whether the
+            # world it cites is still there.
+            shift
+            python3 "$SCRIPT_DIR/scripts/link-audit.py" --external "$@"
             ;;
         clean)
             print_header
