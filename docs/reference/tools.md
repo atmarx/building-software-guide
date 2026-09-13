@@ -19,7 +19,7 @@ Tools for understanding what's in your dependency tree.
 | Python | `pip show`, `pip list` | `pipdeptree`, `pip-tools` |
 | Go | `go mod graph`, `go mod why` | — |
 | Rust | `cargo tree` | — |
-| Ruby | `bundle list`, `bundle viz` | — |
+| Ruby | `bundle list` | `bundler-graph` |
 
 ### Cross-Ecosystem
 
@@ -41,14 +41,14 @@ Tools for creating Software Bills of Materials.
 | **Trivy** | SPDX, CycloneDX | Also does vulnerability scanning |
 | **CycloneDX CLI** | CycloneDX | Official CycloneDX tooling |
 | **SPDX tools** | SPDX | Official SPDX tooling |
-| **npm sbom** | SPDX, CycloneDX | Built into npm 9+ |
+| **npm sbom** | SPDX, CycloneDX | Built into npm 9.6+ |
 
 ### SBOM Formats
 
 **SPDX** (Software Package Data Exchange) — Linux Foundation standard, ISO/IEC 5962:2021. Strong license information support.
 https://spdx.dev/
 
-**CycloneDX** — OWASP standard. Security-focused, supports vulnerabilities and services.
+**CycloneDX** — OWASP project, standardized as ECMA-424. Security-focused; scope now runs past software to SaaS, hardware, cryptography, and ML models.
 https://cyclonedx.org/
 
 ---
@@ -128,7 +128,7 @@ Tools for managing dependency lock files.
 | **pip-tools** | requirements.txt | `pip-compile` generates locked requirements |
 | **Poetry** | poetry.lock | Full dependency management |
 | **uv** | uv.lock | Fast, modern, Rust-based |
-| **PDM** | pdm.lock | PEP 582 support |
+| **PDM** | pdm.lock | Standards-tracking project manager |
 
 **uv** — https://github.com/astral-sh/uv
 **Poetry** — https://python-poetry.org/
@@ -172,7 +172,6 @@ Where vulnerability information comes from.
 | **NVD** | All (enriched) | https://nvd.nist.gov/ |
 | **GitHub Advisory** | All | https://github.com/advisories |
 | **OSV** | All | https://osv.dev/ |
-| **npm Advisories** | npm | https://www.npmjs.com/advisories |
 | **PyPI Advisory** | Python | https://github.com/pypa/advisory-database |
 | **RustSec** | Rust | https://rustsec.org/ |
 | **Go Vuln DB** | Go | https://vuln.go.dev/ |

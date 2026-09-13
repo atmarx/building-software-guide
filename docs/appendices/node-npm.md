@@ -195,7 +195,7 @@ npm config set ignore-scripts true
 npm rebuild sharp
 ```
 
-npm's flag is blunt — it disables *all* scripts, including your own project's, and there's no per-package allowlist.  pnpm 10+ handles this better: blocked by default, with an `allowBuilds` allowlist.
+npm's flag is blunt — it disables *all* scripts, including your own project's, and there's no per-package allowlist.  pnpm 10+ handles this better: blocked by default, with an allowlist — `onlyBuiltDependencies` in pnpm 10, renamed `allowBuilds` in 10.26 and later.
 
 Note the limit: this stops lifecycle hooks, not malicious code in the module body.  A payload in the package's exports runs at `require()` time regardless.
 
@@ -276,8 +276,9 @@ yarn install
 # Add package
 yarn add lodash
 
-# CI install (like npm ci)
-yarn install --frozen-lockfile
+# CI install (like npm ci).  --frozen-lockfile is Yarn 1 syntax;
+# Yarn 2+ renamed it, and implies it whenever CI is set.
+yarn install --immutable
 
 # Uses yarn.lock instead of package-lock.json
 ```

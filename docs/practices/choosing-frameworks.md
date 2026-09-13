@@ -87,13 +87,13 @@ How does the project handle security?
 
 ```bash
 # Check for CVEs
-# https://nvd.nist.gov/vuln/search?keyword=framework-name
+# https://nvd.nist.gov/vuln/search/results?form_type=Basic&results_type=overview&search_type=all&query=framework-name
 
 # Check GitHub Security Advisories
 # https://github.com/advisories?query=framework-name
 
 # Check Snyk vulnerability database
-# https://snyk.io/vuln
+# https://security.snyk.io/
 ```
 
 ### Documentation Quality

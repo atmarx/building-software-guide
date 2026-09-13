@@ -38,10 +38,19 @@ For a deep dive, see the [Open Source Licensing Guide](https://libre.xram.net).
 
 **Add a LICENSE file:**
 ```bash
-# At repository root
-curl -o LICENSE https://opensource.org/licenses/MIT
-# Or create via GitHub's license picker
+# At repository root — GitHub's picker writes the file for you
+gh repo create --license mit
+# Existing repo: Add file > Create new file > name it LICENSE,
+# then use the "Choose a license template" button
 ```
+
+!!! warning "Don't curl the license from a website"
+    The obvious move — `curl -o LICENSE https://opensource.org/licenses/MIT` —
+    silently writes 170 KB of HTML into a file named `LICENSE`.  That URL serves
+    a *web page about* the MIT license, not the license text, and `curl` has no
+    opinion about the difference.  Nobody reads their own LICENSE file after
+    creating it, so this survives indefinitely.  If you want the raw text, take
+    it from [SPDX](https://spdx.org/licenses/) or your forge's picker.
 
 ### Sensitive Data Audit
 
