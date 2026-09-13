@@ -147,7 +147,7 @@ That turns out to be the control that actually works against a worm.
 
 ### Why time is the right axis
 
-Look at how these incidents actually end.  The September 2025 `debug`/`chalk` compromise was resolved in roughly two and a half hours.  Shai-Hulud was detected in about twelve.  The August 2026 [keyv worm](../lessons-learned/keyv-worm.md) had clean releases restored as `latest` the same day it started.[^cooldown-analysis]
+Look at how these incidents actually end.  The September 2025 `debug`/`chalk` compromise was resolved in roughly two and a half hours.  Shai-Hulud was detected in about twelve.  The August 2026 [keyv worm](../lessons-learned/keyv-worm.md) had clean releases restored as `latest` the same day it started.  Those three timings come from this guide's own case studies rather than from any single study; the general argument they add up to — that a delay of a day filters most of what the registry later removes — is the one the cooldown documentation makes.[^cooldown-analysis]
 
 Now look at how fast they spread.  The keyv worm crossed nine organizations in about thirty minutes, because self-propagation runs at registry API speed.
 
@@ -302,24 +302,41 @@ Consumers can verify packages were built from claimed source code.
 
 SLSA (Supply-chain Levels for Software Artifacts, pronounced "salsa") is a framework for supply chain integrity.[^slsa]
 
-### SLSA Levels
+### SLSA Build Levels
+
+SLSA is organized into *tracks*, each with its own levels.  The Build track is
+the one most people mean when they say "SLSA Level 3":
 
 | Level | Requirements | What It Means |
 |-------|--------------|---------------|
-| **1** | Documented build process | You can explain how artifacts are built |
-| **2** | Hosted build, signed provenance | Builds run on service infrastructure, provenance is tamper-evident |
-| **3** | Hardened build, non-falsifiable provenance | Build service is hardened, provenance can't be faked |
-| **4** | Two-party review, hermetic builds | All changes reviewed, builds are fully reproducible |
+| **Build L0** | None | The absence of SLSA; named so there's something to compare against |
+| **Build L1** | Provenance exists | The package ships a record of how it was built |
+| **Build L2** | Hosted build platform, signed provenance | Builds run on service infrastructure, provenance is tamper-evident |
+| **Build L3** | Hardened build platform | Forging provenance or evading verification is prevented, not merely detected |
+
+There is a separate Source track (L1 version controlled, L2 history and
+provenance, L3 continuous technical controls) covering how a revision was
+created rather than how an artifact was built.
+
+!!! warning "There is no SLSA Level 4"
+    You will still see "SLSA Level 4 — hermetic builds, two-party review" in
+    blog posts, vendor matrices, and procurement templates.  That was SLSA
+    **v0.1**, and the Build track has topped out at L3 since v1.0 in 2023.
+    This guide printed the v0.1 table until September 2026, so it was part of
+    the problem.
+
+    It matters because the number travels: write "SLSA Level 4" into a security
+    policy or a vendor requirement and you have mandated a level no build
+    platform can attest to and no auditor can verify.  Hermetic builds are
+    still a real and worthwhile control — they're just not a SLSA level.
 
 ### Practical SLSA
 
-Most projects should target **Level 2-3**:
+Most projects should target **Build L2-L3**:
 
 - Use a CI service (GitHub Actions, GitLab CI)
 - Generate provenance attestations
 - Sign artifacts
-
-Level 4 is for high-security contexts—it requires hermetic builds (no network access during build) and two-party review for all changes.
 
 **GitHub Actions SLSA Generator:**
 
@@ -420,7 +437,7 @@ npm ci  # Verifies integrity hashes automatically
 
 ---
 
-[^slsa]: See [SLSA Framework](../reference/sources.md#slsa)
+[^slsa]: SLSA v1.2 (current).  Track and level definitions: https://slsa.dev/spec/v1.2/tracks and https://slsa.dev/spec/v1.2/build-track-basics — note the v1.0 `/levels` page is now marked Retired.  See also [SLSA Framework](../reference/sources.md#slsa)
 
 [^cooldown-analysis]: "Mitigating supply chain attacks." pnpm documentation. https://pnpm.io/supply-chain-security — and "Locking down dependency installs across npm, pnpm, yarn, and bun." Craigory Coppola. May 2026. https://craigory.dev/blog/2026-05-29/package-manager-release-cooldown/
 

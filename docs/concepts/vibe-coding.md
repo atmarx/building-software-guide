@@ -149,7 +149,9 @@ The AI makes you more productive at whatever you're doing—including making mis
 AI is a force multiplier. It multiplies whatever you bring to it—skill, knowledge, bad habits, blind spots.
 
 !!! terminal "What the Numbers Say"
-    A Q2 2026 scan of 4,788 deployed applications built with AI coding tools — Lovable, Bolt, Replit, Vercel v0 — surfaced 669 critical findings and 1,231 high-severity issues across more than 132,000 total vulnerabilities.[^scanner]
+    A rolling scan of deployed applications built with AI coding tools — Lovable, Bolt, Replit, Vercel v0 — stood at 23,771 apps, 1,442 critical findings and 11,935 high-severity issues across 306,934 total findings when this page was last checked on 2026-09-13.[^scanner]
+
+    Those counts climb every time anyone looks, because the scanner publishes live and never stops running.  Treat them as a floor with a date on it, not a measurement.  The proportions below are the durable part, and they have not moved.
 
     The headline comparison is the one that hurts: **7% of Lovable and Bolt apps had databases anyone on the internet could read.  YC-backed companies (W21–F25 cohort) using the same Supabase/React stack: 0%.**
 
@@ -304,4 +306,4 @@ Future you (or your replacement) will thank present you for the context.
 !!! terminal "The Nail Gun"
     I'm not anti-AI. I use these tools. They can genuinely accelerate development when used well. But "used well" requires understanding what's happening. The AI is a power tool. In skilled hands, it builds faster. In unskilled hands, it demolishes faster. The tool doesn't care which. Know which one you are. And if you're still learning—there's no shame in that, everyone starts somewhere—be extra careful with the power tools until you understand what you're building and what you're risking.
 
-[^scanner]: "Q2 2026 Vibe-Coded Security Report." Security Scanner. https://securityscanner.dev/reports/2026-q2
+[^scanner]: "State of Vibe-Coded Security." Security Scanner, April 2026, updated live.  https://securityscanner.dev/reports/2026-q2 — counts above are the 2026-09-13 snapshot; the page recomputes from a live database, so expect them to be larger by the time you read this.

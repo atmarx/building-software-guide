@@ -11,9 +11,11 @@
 
 On March 31, 2026, security researcher Chaofan Shou noticed something unusual in the npm package for Anthropic's Claude Code CLI tool: a 59.8 MB JavaScript source map file sitting right there in the published package.[^shou-discovery]  Source maps exist to help debuggers translate minified production code back to the original source — they're standard tooling for development.  They are emphatically not supposed to ship to production registries.
 
-The source map in version 0.2.88 of `@anthropic-ai/claude-code` didn't just contain vague mappings.  It pointed to a publicly accessible zip archive on Anthropic's own Cloudflare R2 storage bucket, which contained the complete original TypeScript source — 1,906 files, 512,000+ lines of code.[^hacker-news]
+The source map in version 2.1.88 of `@anthropic-ai/claude-code` didn't just contain vague mappings.  It pointed to a publicly accessible zip archive on Anthropic's own Cloudflare R2 storage bucket, which contained the complete original TypeScript source — roughly 1,900 files and about 512,000 lines of code.[^venturebeat]  The discussion that surfaced it is on Hacker News.[^hacker-news]
 
-Within hours, the codebase was mirrored across GitHub, analyzed in blog posts, and dissected by thousands of developers.  Anthropic's DMCA takedown requests arrived, but the internet had already moved on.  The repository mirrors had accumulated over 84,000 stars before GitHub pulled them down.[^venturebeat]
+Within hours, the codebase was mirrored across GitHub, analyzed in blog posts, and dissected by thousands of developers.  Anthropic's DMCA takedown requests arrived, but the internet had already moved on, and the mirrors collected stars at a rate that got them described as among the fastest-growing repositories GitHub had seen before they were pulled.
+
+The version number is worth a look of its own.  `2.1.88` is not in the npm registry's version list today — but it is still in the registry's `time` map, stamped 2026-03-30, because npm records when a version was published even after it's removed.  The tombstone outlives the package.  If you ever need to establish that a release existed and was withdrawn, that's where to look.
 
 ## The Mistake
 
@@ -77,7 +79,7 @@ The fix is straightforward — but only if someone thinks to implement it:
 
 | Date | Event |
 |------|-------|
-| March 31, 2026 | Claude Code v0.2.88 published to npm with source map file |
+| March 30, 2026 | Claude Code v2.1.88 published to npm with source map file |
 | March 31, 2026 | Chaofan Shou discovers and discloses the exposed source map |
 | March 31, 2026 | Mirrored repositories appear on GitHub; rapid community analysis begins |
 | March 31, 2026 | Anthropic confirms the leak, attributes it to packaging error |
@@ -90,6 +92,6 @@ The fix is straightforward — but only if someone thinks to implement it:
 
 [^hacker-news]: "Claude Code's source code has been leaked via a map file in their NPM registry."  Hacker News discussion.  March 31, 2026.  https://news.ycombinator.com/item?id=47584540
 
-[^venturebeat]: Roth, Emma.  "Claude Code's source code appears to have leaked: here's what we know."  VentureBeat.  March 31, 2026.  https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know
+[^venturebeat]: Franzen, Carl.  "Claude Code's source code appears to have leaked: here's what we know."  VentureBeat.  March 31, 2026.  https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know — the source of the version number, the file and line counts, and 2.1.86 as the last unaffected release.
 
 [^wavespeed]: "Claude Code Leaked Source: BUDDY, KAIROS & Every Hidden Feature Inside."  WaveSpeedAI Blog.  April 2026.  https://wavespeed.ai/blog/posts/claude-code-leaked-source-hidden-features/

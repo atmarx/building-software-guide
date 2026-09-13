@@ -14,7 +14,7 @@ Resources for deeper exploration beyond this guide.
 **Software Engineering at Google** — Winters, Manshreck, Wright (O'Reilly, 2020)
 Lessons from Google on building and maintaining software at scale. Chapters on dependency management, code review, and testing are particularly relevant.
 
-**Building Secure and Reliable Systems** — Beyer et al. (O'Reilly, 2020)
+**Building Secure and Reliable Systems** — Adkins, Beyer, Blankinship, Lewandowski, Oprea, Stubblefield (O'Reilly, 2020)
 The Google SRE team on designing systems that are both secure and reliable. Excellent coverage of supply chain security principles.
 
 **The Phoenix Project** — Kim, Behr, Spafford (IT Revolution, 2013)
@@ -61,7 +61,7 @@ https://spdx.dev/specifications/
 
 **CycloneDX Specification**
 OWASP standard for SBOMs with security focus.
-https://cyclonedx.org/specification/
+https://cyclonedx.org/specification/overview/
 
 **NTIA SBOM Resources**
 US government guidance on SBOM minimum elements.
@@ -127,7 +127,7 @@ https://snyk.io/blog/
 
 **OpenSSF Research**
 Academic and industry research on open source security.
-https://openssf.org/research/
+https://openssf.org/resources/
 
 **ACM Digital Library**
 Academic papers on software security (paywall, but many authors post preprints).

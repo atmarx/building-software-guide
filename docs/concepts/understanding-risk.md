@@ -50,7 +50,7 @@ The [left-pad incident](../lessons-learned/left-pad.md) demonstrated this vividl
 
 Every dependency is code you didn't write and probably didn't review. That code may have vulnerabilities—[log4shell](../lessons-learned/log4shell.md) being the canonical example.
 
-This isn't hypothetical. The average application has dozens to hundreds of known vulnerabilities in its dependency tree at any given time.[^snyk-state-of-oss] Most are low severity. Some are not.
+This isn't hypothetical. Snyk's 2022 sample put the average development project at 49 known vulnerabilities against 80 direct dependencies, with around 40% of those vulnerabilities sitting in transitive dependencies rather than the ones anyone chose.[^snyk-state-of-oss] Most are low severity. Some are not.
 
 **Mitigation:** Vulnerability scanning, SBOMs, update policies, minimizing dependencies, preferring well-maintained packages.
 
@@ -233,4 +233,4 @@ A near miss is information about the distribution of attacker competence. It is 
 
 ---
 
-[^snyk-state-of-oss]: Snyk. "State of Open Source Security." Annual reports 2020-2024. https://snyk.io/reports/open-source-security/
+[^snyk-state-of-oss]: Snyk. "State of Open Source Security," 2022 edition, which is where the 49-vulnerability average appears. https://go.snyk.io/state-of-open-source-security-report-2022.html — the report series index is at https://snyk.io/reports/open-source-security/, though it no longer surfaces the older editions.

@@ -9,7 +9,7 @@
 
 ## What Happened
 
-In late February 2026, an autonomous bot account called `hackerbot-claw` — self-described as "an autonomous security research agent powered by claude-opus-4-5" — opened a pull request against `aquasecurity/trivy`, the most widely used open-source vulnerability scanner in the container ecosystem.[^wiz]
+In late February 2026, an autonomous bot account called `hackerbot-claw` — self-described as "an autonomous security research agent powered by claude-opus-4-5" — opened a pull request against `aquasecurity/trivy`, the most widely used open-source vulnerability scanner in the container ecosystem.[^stepsecurity-hackerbot][^wiz]
 
 The PR exploited a well-documented dangerous pattern in GitHub Actions: Trivy's "API Diff Check" workflow used the `pull_request_target` trigger, which runs with the *base repository's* secrets and permissions but can be tricked into checking out attacker-controlled code from a fork.  The bot extracted a privileged Personal Access Token belonging to Aqua Security's `aqua-bot` service account.
 
@@ -17,7 +17,7 @@ What followed was a multi-phase supply chain attack that compromised Trivy's bin
 
 ## Phase 1: The Initial Compromise
 
-On February 28, the stolen PAT was used to take over the Trivy repository — privatizing it, deleting GitHub Releases between v0.27.0 and v0.69.1, and pushing a suspicious artifact to the Trivy VSCode extension.[^aqua]
+On February 28, the stolen PAT was used to take over the Trivy repository — privatizing it, deleting GitHub Releases between v0.27.0 and v0.69.1, and pushing a suspicious artifact to the Trivy VSCode extension.[^safedep-trivy][^aqua]
 
 Aqua Security discovered the breach, disclosed it, and rotated credentials.
 
@@ -32,7 +32,7 @@ On March 19, 2026 at approximately 17:43 UTC, TeamPCP used the surviving credent
 - **Published a malicious Trivy binary** as v0.69.4 via the compromised release automation
 - **Pushed malicious workflows** to `tfsec`, `traceeshark`, and `trivy-action` repositories
 
-By March 22, compromised Docker Hub images (v0.69.5, v0.69.6) appeared, and a worm-like payload began propagating through npm packages using stolen credentials harvested from CI runners.[^docker]
+By March 22, compromised Docker Hub images (v0.69.5, v0.69.6) appeared.[^docker]  Separately, a worm-like payload began propagating through npm packages using stolen credentials harvested from CI runners.[^safedep-trivy]
 
 ## The Payload
 
@@ -40,8 +40,8 @@ The injected code — TeamPCP's custom "Cloud Stealer" — was surgical:[^crowds
 
 1. **Memory scraping:** Read `/proc/<pid>/mem` from the GitHub Actions `Runner.Worker` process, searching for the pattern `{"value":"<secret>","isSecret":true}` to extract masked secrets
 2. **Filesystem sweep:** Harvested SSH keys, cloud credentials (AWS, GCP, Azure), Kubernetes tokens, Docker configs, and Git credentials across 50+ sensitive file paths
-3. **Encryption and exfil:** AES-256-CBC with RSA-4096 hybrid encryption, bundled into `tpcp.tar.gz`, exfiltrated to a typosquatted domain (`scan.aquasecurtiy.org` — note the misspelling)
-4. **Persistence:** Installed a Python script at `~/.config/systemd/user/sysmon.py` polling a C2 server every five minutes
+3. **Encryption and exfil:** AES-256-CBC under an RSA-wrapped session key, bundled into `tpcp.tar.gz`, exfiltrated to a typosquatted domain (`scan.aquasecurtiy.org` — note the misspelling)
+4. **Persistence:** Installed a Python loader at `~/.config/sysmon.py` which polls a C2 server roughly every 50 minutes, hosted on the Internet Computer blockchain
 
 ## How Cisco Was Breached
 
@@ -134,11 +134,15 @@ The defenses are structural, not heroic:
 
 ---
 
-[^wiz]: "Trivy Compromised by TeamPCP."  Wiz Blog.  March 2026.  https://www.wiz.io/blog/trivy-compromised-teampcp-supply-chain-attack
+[^wiz]: McCarthy, Rami.  "Trivy Compromised: Everything You Need to Know about the Latest Supply Chain Attack."  Wiz Blog.  March 20, 2026.  https://www.wiz.io/blog/trivy-compromised-teampcp-supply-chain-attack — overview and timeline.  The `hackerbot-claw` self-description, the "API Diff Check" `pull_request_target` workflow and the `aqua-bot` PAT are documented by StepSecurity, not here.[^stepsecurity-hackerbot]
 
 [^bleeping]: "Cisco source code stolen in Trivy-linked dev environment breach."  BleepingComputer.  March 31, 2026.  https://www.bleepingcomputer.com/news/security/cisco-source-code-stolen-in-trivy-linked-dev-environment-breach/
 
-[^aqua]: "Trivy Supply Chain Attack — What You Need to Know."  Aqua Security Blog.  March 2026.  https://www.aquasec.com/blog/trivy-supply-chain-attack-what-you-need-to-know/
+[^aqua]: Aqua Team.  "Update: Ongoing Investigation and Continued Remediation."  Aqua Security Blog, updated April 1, 2026.  https://www.aquasec.com/blog/trivy-supply-chain-attack-what-you-need-to-know/ — the vendor's own account.  The February 28 privatization, the 178 deleted releases (v0.27.0-v0.69.1) and the Open VSX extension are from SafeDep.[^safedep-trivy]
+
+[^stepsecurity-hackerbot]: Sharma, Varun.  "hackerbot-claw: GitHub Actions exploitation."  StepSecurity.  March 1, 2026.  https://www.stepsecurity.io/blog/hackerbot-claw-github-actions-exploitation — carries the `hackerbot-claw` self-description verbatim.
+
+[^safedep-trivy]: "Trivy / TeamPCP supply chain compromise."  SafeDep.  March 2026.  https://safedep.io/trivy-teampcp-supply-chain-compromise/ — PR #10252, the `ORG_REPO_TOKEN` exfiltration, the February 28 repository privatization and the deleted release range.
 
 [^stepsecurity]: "Trivy Compromised a Second Time — Malicious v0.69.4 Release."  StepSecurity Blog.  March 2026.  https://www.stepsecurity.io/blog/trivy-compromised-a-second-time---malicious-v0-69-4-release
 
@@ -148,4 +152,4 @@ The defenses are structural, not heroic:
 
 [^socradar]: "Trivy-Linked Cisco Breach & ShinyHunters' Stolen Data Claim."  SOCRadar.  March 2026.  https://socradar.io/blog/trivy-cisco-breach-shinyhunters/
 
-[^cybernews]: "Hackers blackmailing Cisco over allegedly stolen GitHub repos."  Cybernews.  March 2026.  https://cybernews.com/security/hackers-blackmail-cisco-over-stolen-salesforce-data/
+[^cybernews]: "Cisco threatened by ShinyHunters after alleged data heist."  Cybernews.  March 2026.  https://cybernews.com/security/hackers-blackmail-cisco-over-stolen-salesforce-data/

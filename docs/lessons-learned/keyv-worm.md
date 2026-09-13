@@ -9,7 +9,7 @@
 
 ## What Happened
 
-On August 4, 2026, an attacker gained control of the GitHub account belonging to the maintainer of `keyv` — a key-value storage abstraction that sits, mostly invisibly, under a large fraction of the Node ecosystem's caching layer.  The same maintainer owns `cacheable`, `flat-cache`, `file-entry-cache`, `cache-manager`, and a cluster of related utilities.  Between them, the family accounts for downloads in the hundreds of millions per month.[^wiz]
+On August 4, 2026, an attacker gained control of the GitHub account belonging to the maintainer of `keyv` — a key-value storage abstraction that sits, mostly invisibly, under a large fraction of the Node ecosystem's caching layer.[^wiz]  The same maintainer owns `cacheable`, `flat-cache`, `file-entry-cache`, `cache-manager`, and a cluster of related utilities.  Between them, the family accounts for downloads in the hundreds of millions per week.[^unit42]
 
 The attacker pushed malicious files directly to `main` and immediately cut a release.  `keyv@6.0.0` hit npm at 09:35 UTC carrying a `preinstall` hook.  The industry settled on a name for what followed: **ChainDrop**, after the Ethereum dead-drop it takes its orders from.[^stepsecurity]
 
@@ -26,7 +26,7 @@ And it did not stay in the caching ecosystem.  Between 10:12 and 10:46 UTC — a
 
 Plus Picsart, Deliveroo, ARV-Bedrock, AdminIDE-Stack, and Umacloud.  None of those companies did anything wrong.  Their CI runners installed a caching library, the worm read their npm tokens out of the environment, and it published in their name at machine speed.  A package-per-second cadence isn't an attacker at a keyboard — it's a `for` loop.
 
-Attribution: a descendant of the **"Mini" Shai-Hulud** family, sharing structure with the TeamPCP and antv campaigns, and reusing the editor-hook persistence and pinned Bun runtime documented in the April 2026 PyPI compromises.[^opswat]  This is not a new tool.  It's a maturing one that got a bigger target.
+Attribution: a **Mini Shai-Hulud variant**,[^microsoft-chaindrop] in the Shai-Hulud family alongside earlier waves.[^opswat]  It reuses the editor-hook persistence and pinned Bun runtime seen in the preceding campaigns.  This is not a new tool.  It's a maturing one that got a bigger target.
 
 ## The Chain
 
@@ -64,7 +64,7 @@ So: attestation answers *"was this built by the pipeline it claims?"*  It does n
 
 The week of analysis that followed compressed this into one sentence, and it's the sentence to remember:
 
-> **Provenance proves build origin, not authorization.**[^caio]
+> **Provenance establishes lineage. It does not establish authorization.**[^caio]
 
 Note what the attacker specifically did *not* do.  They had a stolen npm token — they could have published manually.  Instead they compromised the source repositories and triggered the projects' own legitimate GitHub Actions workflows, because a manual publish produces a package with *no* provenance, and in 2026 that stands out.  The trusted-publishing path was the better disguise.  We built a system where signed artifacts look safe and unsigned ones look suspicious, and the attacker read that and chose to sign.  This is the same shape as the [Trust on the Wire](../security/trust/index.md) rule about certificates — a valid cert proves a CA vouched for a name, not that the party behind the name is honest.  A valid attestation proves a builder vouched for a build.  Signature verification moves the trust problem; it does not solve it.
 
@@ -217,8 +217,12 @@ thebeautifulmarchoftime      # fallback marker, GitHub commit search
 
 [^safedep]: "keyv and cacheable npm compromise: 400+ packages." SafeDep. August 2026. https://safedep.io/keyv-npm-supply-chain-compromise/
 
-[^opswat]: "Shai-Hulud Returns: ChainDrop Worm Hits npm, Infecting Hundreds of Packages." OPSWAT. August 2026. https://www.opswat.com/blog/shai-hulud-returns-chaindrop-worm-hits-npm-infecting-hundreds-of-packages
+[^opswat]: Lam, Vinh. "Shai-Hulud Returns: ChainDrop Worm Hits npm, Infecting Hundreds of Packages." OPSWAT. 7 August 2026. https://www.opswat.com/blog/shai-hulud-returns-chaindrop-worm-hits-npm-infecting-hundreds-of-packages — places ChainDrop in the Shai-Hulud family.
+
+[^microsoft-chaindrop]: "ChainDrop supply chain compromise: Anatomy of a self-propagating worm." Microsoft Security Blog. 4 August 2026. https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm/ — identifies it specifically as a Mini Shai-Hulud variant.
+
+[^unit42]: "ChainDrop: Inside a Self-Propagating npm Worm." Unit 42, Palo Alto Networks. August 2026. https://unit42.paloaltonetworks.com/chaindrop-npm-worm-analysis/ — download volume for the affected package set.
 
 [^datadog]: "Worm compromises hundreds of popular npm packages." Datadog Security Labs. August 2026. https://securitylabs.datadoghq.com/articles/npm-worm-compromises-popular-npm-packages/
 
-[^caio]: "ChainDrop Had Valid Provenance. That Is the Enterprise Problem." August 2026. https://caiostrategy.substack.com/p/chaindrop-had-valid-provenance-that — see also Microsoft Security Blog, "ChainDrop supply chain compromise: Anatomy of a self-propagating worm," August 4, 2026, and Unit 42, "ChainDrop: Inside a Self-Propagating npm Worm."
+[^caio]: Pradeep. "ChainDrop Had Valid Provenance. That Is the Enterprise Problem." 4 August 2026. https://caiostrategy.substack.com/p/chaindrop-had-valid-provenance-that — the article's own formulation is "Provenance establishes lineage. It does not establish authorization."

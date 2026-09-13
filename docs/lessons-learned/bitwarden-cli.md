@@ -49,9 +49,9 @@ This is the same shape as Trivy/Cisco a few weeks earlier, and the same shape as
 
 ## The Broader Campaign
 
-`@bitwarden/cli@2026.4.0` wasn't the only artifact in this campaign.  Socket's writeup positions it as part of a broader operation including malicious Checkmarx KICS images and a separate cluster of suspicious VS Code extension releases.[^socket]  The C2 hostname pattern (`*.checkmarx.cx`) ties the cluster together: the attackers chose a name that gives them plausible cover regardless of which security tool they're impersonating in any given victim's environment.
+`@bitwarden/cli@2026.4.0` wasn't the only artifact in this campaign.  Socket's writeup positions it as part of an ongoing Checkmarx supply chain campaign, alongside the malicious `mcpAddon.js` they had analyzed the day before.[^socket]  The C2 hostname pattern (`*.checkmarx.cx`) ties the cluster together: the attackers chose a name that gives them plausible cover regardless of which security tool they're impersonating in any given victim's environment.
 
-The targets so far are all *security or developer tooling* — KICS, Bitwarden CLI, code extensions.  These are exactly the categories most likely to:
+The targets so far are all *security or developer tooling* — Checkmarx components, the Bitwarden CLI.  These are exactly the categories most likely to:
 
 1. Run with elevated privileges
 2. Be installed on developer and CI machines that hold credentials
@@ -131,9 +131,9 @@ The defenders who are catching these (StepSecurity on Axios, Socket on Bitwarden
 | ~Apr 2026 | GitHub Action in Bitwarden's CI/CD pipeline is compromised; specifics undisclosed |
 | Apr 2026 | `@bitwarden/cli@2026.4.0` published to npm with `bw1.js` credential harvester bundled |
 | Apr 23, 2026 | Socket Research Team publicly identifies the package as malicious |
-| Apr 23, 2026 | Socket links the compromise to a broader campaign also hitting Checkmarx KICS images and VS Code extension releases |
+| Apr 23, 2026 | Socket links the compromise to an ongoing Checkmarx supply chain campaign, following its `mcpAddon.js` analysis the previous day |
 | Apr 2026 | Mitigation guidance issued: rotate credentials, audit GitHub for unauthorized repos, scan CI logs for `*.checkmarx.cx` |
 
 ---
 
-[^socket]: "Bitwarden CLI Compromised in Supply Chain Attack." Socket Research Team. April 23, 2026. https://socket.dev/blog/bitwarden-cli-compromised
+[^socket]: "Bitwarden CLI Compromised in Ongoing Checkmarx Supply Chain Campaign." Socket Research Team. April 23, 2026. https://socket.dev/blog/bitwarden-cli-compromised

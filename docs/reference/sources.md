@@ -15,7 +15,7 @@ https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610
 
 ### BadNets: ML Model Supply Chain {#ml-security}
 
-Gu, Tianyu et al. "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain." December 2017.
+Gu, Tianyu; Dolan-Gavitt, Brendan; Garg, Siddharth. "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain." arXiv:1708.06733, submitted 22 August 2017.
 https://arxiv.org/abs/1708.06733
 
 ### Boring Technology {#boring-technology}
@@ -49,13 +49,14 @@ https://cyclonedx.org/
 
 ### event-stream Incident {#event-stream}
 
-Sharma, Ax. "Widely used open source software contained bitcoin-stealing backdoor." Ars Technica. November 2018.
+Goodin, Dan. "Widely used open source software contained bitcoin-stealing backdoor." Ars Technica. 26 November 2018.
 https://arstechnica.com/information-technology/2018/11/hacker-backdoors-widely-used-open-source-software-to-steal-bitcoin/
 
 ### Executive Order 14028 {#eo-14028}
 
-The White House. "Executive Order on Improving the Nation's Cybersecurity." May 2021.
-https://www.whitehouse.gov/briefing-room/presidential-actions/2021/05/12/executive-order-on-improving-the-nations-cybersecurity/
+Executive Order 14028, "Improving the Nation's Cybersecurity." Signed 12 May 2021; Federal Register vol. 86 no. 93, 17 May 2021. SBOM requirement at §4(e)(vii).
+https://www.federalregister.gov/documents/2021/05/17/2021-10460/improving-the-nations-cybersecurity
+(The original whitehouse.gov briefing-room URL 404s — that tree was purged in the administration transition. The order is unaffected; only its address died. Archived copy: https://bidenwhitehouse.archives.gov/briefing-room/presidential-actions/2021/05/12/executive-order-on-improving-the-nations-cybersecurity/)
 
 ### Extracting Training Data from LLMs {#ml-privacy}
 
@@ -91,7 +92,7 @@ https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance
 ### NIST Secure Software Development Framework {#nist-ssdf}
 
 NIST. "Secure Software Development Framework (SSDF) Version 1.1." February 2022.
-https://csrc.nist.gov/publications/detail/sp/800-218/final
+https://csrc.nist.gov/pubs/sp/800/218/final
 
 ### National Vulnerability Database {#nvd}
 
@@ -100,7 +101,7 @@ https://nvd.nist.gov/
 
 ### Notepad++ Update Infrastructure Compromise {#notepadplusplus}
 
-"Notepad++ Update System Compromised, Users Redirected to Malicious Servers." Cyber Security News. January 2026.
+Baran, Guru. "Notepad++ Update Servers Hijacked to Redirect Users to Malicious Servers." Cyber Security News. 2 February 2026.
 https://cybersecuritynews.com/notepad-hijacked/
 
 ## O
@@ -158,15 +159,16 @@ https://trivy.dev/
 
 ### Typosquatting Research {#typosquatting-research}
 
-Vu, Duc-Ly et al. "Typosquatting and Combosquatting Attacks on the Python Ecosystem." IEEE European Symposium on Security and Privacy. 2020.
-https://ieeexplore.ieee.org/document/9230387
+Vu, Duc-Ly; Pashchenko, Ivan; Massacci, Fabio; Plate, Henrik; Sabetta, Antonino. "Typosquatting and Combosquatting Attacks on the Python Ecosystem." IEEE European Symposium on Security and Privacy Workshops (EuroS&PW), 2020, pp. 509-514. DOI 10.1109/EuroSPW51379.2020.00074.
+https://doi.org/10.1109/eurospw51379.2020.00074
+Open access: https://conferences.computer.org/eurosp/pdfs/EuroSPW2020-7k9FlVRX4z43j4uE2SeXU0/859700a508/859700a508.pdf
 
 ## U
 
 ### ua-parser-js Incident {#ua-parser-js}
 
-Sharma, Ax. "Popular NPM package UA-Parser-JS poisoned with cryptominer, password stealer." Bleeping Computer. October 2021.
-https://www.bleepingcomputer.com/news/security/popular-npm-package-ua-parser-js-poisoned-with-cryptominer-password-stealer/
+Abrams, Lawrence. "Popular NPM library hijacked to install password-stealers, miners." Bleeping Computer. 23 October 2021.
+https://www.bleepingcomputer.com/news/security/popular-npm-library-hijacked-to-install-password-stealers-miners/
 
 ## X
 

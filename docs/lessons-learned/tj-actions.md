@@ -9,7 +9,7 @@
 
 ## What Happened
 
-In March 2025, `tj-actions/changed-files` — a GitHub Action used by more than 23,000 repositories to detect which files changed in a pull request or push — was modified to include code that printed the runner's environment variables to workflow log output.[^cve]
+In March 2025, `tj-actions/changed-files` — a GitHub Action used by more than 23,000 repositories[^stepsecurity] to detect which files changed in a pull request or push — was modified to include code that printed the runner's environment variables to workflow log output.[^cve]
 
 GitHub Actions inject secrets into the runner environment.  Any step in a job that has access to `${{ secrets.AWS_ACCESS_KEY_ID }}` stores that value as an environment variable accessible to every subsequent step.  The malicious modification didn't need elevated permissions, a separate exfiltration server, or any particularly clever technique.  It called the equivalent of `printenv`.
 
@@ -97,6 +97,6 @@ If the 2025 attack prompted your organization to audit GitHub Actions for SHA pi
 
 [^cve]: CVE-2025-30066. National Vulnerability Database. March 2025. https://nvd.nist.gov/vuln/detail/CVE-2025-30066
 
-[^stepsecurity]: "tj-actions/changed-files GitHub Action Compromised — Supply Chain Attack Details." StepSecurity. March 2025.
+[^stepsecurity]: "tj-actions/changed-files GitHub Action Compromised — Supply Chain Attack Details." StepSecurity. March 2025. https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised — source of the 23,000-repository figure, which the CVE record does not carry.
 
 [^cisa]: "CISA Advisory: tj-actions/changed-files GitHub Action Compromise." CISA. March 2025.

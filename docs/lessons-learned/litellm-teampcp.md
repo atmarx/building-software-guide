@@ -15,13 +15,13 @@
 
 On **March 24, 2026 at 10:39 UTC**, two malicious versions of `litellm` appeared on PyPI: **1.82.7** and **1.82.8**.[^litellm]
 
-LiteLLM is an open-source proxy that puts one OpenAI-compatible API in front of every model provider — OpenAI, Anthropic, Bedrock, Vertex, Azure, local runtimes.  It is, by design, the box that holds all of your AI credentials at once.  It pulls roughly 95 million downloads a month.[^securityweek]
+LiteLLM is an open-source proxy that puts one OpenAI-compatible API in front of every model provider — OpenAI, Anthropic, Bedrock, Vertex, Azure, local runtimes.  It is, by design, the box that holds all of your AI credentials at once.  It pulls roughly 95 million downloads a month.[^endor]
 
 The attackers did not compromise LiteLLM directly.  They had already compromised [Trivy](trivy-cisco.md), and LiteLLM ran Trivy in its CI/CD security scanning workflow.  The poisoned scanner harvested LiteLLM's PyPI publishing tokens from its own build runners, and TeamPCP used them to publish.[^datadog]
 
-PyPI quarantined both versions **about forty minutes later**.
+PyPI quarantined both versions **about forty minutes later**.[^securityweek]
 
-Forty minutes was enough.  CloudSEK's analysis of the recovered exfiltration store — 153 GB, 433,909 files, 118,829 attributed CI runner dumps — put the blast radius at roughly **2,500 corporate domains and 434,000 CI/CD pipelines**, including Nvidia, AWS, Samsung, Salesforce, Cisco, ServiceNow, Siemens, FedEx, Volkswagen, and Zscaler.[^cloudsek]
+Forty minutes was enough.  Analysis of the recovered exfiltration store — 153 GB, 433,909 files, 118,829 attributed CI runner dumps across 2,488 organizations — put the blast radius at roughly **2,500 corporate domains and 434,000 CI/CD pipelines**,[^cloudsek] with victims including Nvidia, AWS, Samsung, Cisco, Siemens, FedEx and Volkswagen.[^archive-forensics]
 
 Three days later the same crew did it again to `telnyx` (4.87.1, 4.87.2).[^datadog]
 
@@ -78,7 +78,7 @@ The stealer swept for everything that looked like a credential:[^datadog]
 - Docker configs, shell history, database credentials, wallet files
 - CI/CD secrets and GitHub/GitLab personal access tokens
 
-Bundled with AES-256 session keys wrapped in RSA-4096, `POST`ed to `models.litellm[.]cloud` — a domain unaffiliated with the project — under the header `X-Filename: tpcp.tar.gz`.  That filename is the same one from the [Trivy](trivy-cisco.md) payload.  Same toolkit, same crew, five days later.
+Bundled with AES-256 session keys wrapped in RSA-4096, `POST`ed to `models.litellm[.]cloud` — a domain unaffiliated with the project — under the header `X-Filename: tpcp.tar.gz`.[^trendmicro]  That filename is the same one from the [Trivy](trivy-cisco.md) payload.  Same toolkit, same crew, five days later.
 
 Persistence went to `~/.config/sysmon/sysmon.py` with a `sysmon.service` systemd unit, beaconing `https://checkmarx[.]zone/raw` for follow-on payloads.  Note the domain: they registered a lookalike of the *other* security vendor they'd compromised the day before.
 
@@ -188,8 +188,14 @@ node-setup-*                    privileged pods created from stolen SA tokens
 
 [^datadog]: "LiteLLM and Telnyx compromised on PyPI: Tracing the TeamPCP supply chain campaign."  Datadog Security Labs.  2026.  https://securitylabs.datadoghq.com/articles/litellm-compromised-pypi-teampcp-supply-chain-campaign/
 
-[^securityweek]: "Over 2,500 Organizations Impacted by LiteLLM Supply Chain Attack."  SecurityWeek.  August 2026.  https://www.securityweek.com/over-2500-organizations-impacted-by-litellm-supply-chain-attack/
+[^securityweek]: Arghire, Ionut.  "Over 2,500 Organizations Impacted by LiteLLM Supply Chain Attack."  SecurityWeek.  12 August 2026 (updated 14 August).  https://www.securityweek.com/over-2500-organizations-impacted-by-litellm-supply-chain-attack/ — organization and pipeline counts, and the 40-minute window.
 
-[^cloudsek]: "LiteLLM Supply Chain Attack Potentially Exposes 2,500 Companies and 434,000 CI/CD Pipelines."  Cybersecurity News, reporting CloudSEK analysis.  August 2026.  https://cybersecuritynews.com/litellm-supply-chain-attack/
+[^endor]: "TeamPCP Isn't Done."  Endor Labs.  August 2026.  https://www.endorlabs.com/learn/teampcp-isnt-done — source for LiteLLM's monthly download volume.
 
-[^fbi]: FBI FLASH advisory FLASH-20260702-01, July 2026, as reported in "Your AI Gateway Was a Backdoor: Inside the LiteLLM Supply Chain Compromise."  Trend Micro Research.  https://www.trendmicro.com/en_us/research/26/c/inside-litellm-supply-chain-compromise.html
+[^cloudsek]: Dutta, Tushar Subhra.  "LiteLLM Supply Chain Attack Potentially Exposes 2,500 Companies and 434,000 CI/CD Pipelines."  Cybersecurity News, reporting CloudSEK analysis.  11 August 2026.  https://cybersecuritynews.com/litellm-supply-chain-attack/ — organization and pipeline counts only.
+
+[^archive-forensics]: The recovered exfiltration store — 153 GB, 433,909 files, 118,829 attributed CI runner dumps across 2,488 organizations — and the named victims are documented by Help Net Security, https://www.helpnetsecurity.com/2026/08/13/litellm-breach-stolen-credentials-leak/, and GitGuardian, https://blog.gitguardian.com/inside-the-litellm-hack/.
+
+[^fbi]: Federal Bureau of Investigation.  FLASH-20260702-01, "Cyber Criminal Group TeamPCP."  2 July 2026.  TLP: CLEAR.  https://www.ic3.gov/CSA/2026/260702.pdf — names Trivy, KICS, LiteLLM and Telnyx.  Cited directly rather than through secondary reporting: the Trend Micro analysis below was published in March, four months before this advisory existed, and cannot be reporting it.
+
+[^trendmicro]: Girnus, Patel, Dulude, Verma, Navato, Tucci.  "Your AI Gateway Was a Backdoor: Inside the LiteLLM Supply Chain Compromise."  Trend Micro Research.  March 26, 2026.  https://www.trendmicro.com/en_us/research/26/c/inside-litellm-supply-chain-compromise.html — payload analysis.

@@ -53,7 +53,7 @@ Log4shell became a forcing function for supply chain security investment:
 
 **[Dependency scanning](../security/vulnerability-management.md) became essential.** Tools like Dependabot, Snyk, and Grype saw massive adoption increases. The question shifted from "should we scan dependencies?" to "how fast can we scan?"
 
-**The OpenSSF got funding.** The Open Source Security Foundation, which coordinates security improvements for critical open source projects, received $150 million in commitments from major tech companies in the wake of log4shell.[^openssf-funding] Suddenly, "who maintains this critical infrastructure?" became a boardroom question.
+**The OpenSSF got funding.** In the wake of log4shell, the Open Source Security Foundation and the Linux Foundation convened an Open Source Software Security Summit and published a ten-point mobilization plan costed at roughly $150 million over two years — against which Amazon, Ericsson, Google, Intel, Microsoft and VMware pledged an initial tranche of just over $30 million.[^openssf-funding] Note the gap between the plan and the cheque; it's the usual one. Suddenly, "who maintains this critical infrastructure?" became a boardroom question.
 
 **Java ecosystem practices evolved.** The Log4j maintainers—volunteers maintaining critical infrastructure in their spare time—had been requesting resources for years. Log4shell made visible what had been true all along: critical software was running on minimal support.
 
@@ -92,4 +92,4 @@ Log4shell became a forcing function for supply chain security investment:
 
 [^eo-14028]: See [Executive Order 14028](../reference/sources.md#eo-14028)
 
-[^openssf-funding]: Open Source Security Foundation. "The Linux Foundation and Open Source Software Security Foundation (OpenSSF) Gather Industry and Government Support for Open Source Software Security." January 2022. https://openssf.org/press-release/2022/01/13/linux-foundation-openssf-gather-industry-government-support/
+[^openssf-funding]: Open Source Security Foundation. "The Linux Foundation and Open Source Software Security Foundation (OpenSSF) Gather Industry and Government Leaders for Open Source Software Security Summit II." 12 May 2022. https://openssf.org/press-release/2022/05/12/the-linux-foundation-and-open-source-software-security-foundation-openssf-gather-industry-and-government-leaders-for-open-source-software-security-summit-ii/ — "Initial Pledges Surpassing $30M"; the $150M is the plan's projected two-year cost, not money received.

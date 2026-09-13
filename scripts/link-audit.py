@@ -358,8 +358,13 @@ def probe(url: str, timeout: float) -> tuple[int | None, str]:
             return None, type(e).__name__
 
     status, note = attempt("HEAD")
-    # Plenty of servers refuse HEAD, or serve a bot wall to it and not to GET.
-    if status is None or status in BOT_BLOCKED or (status or 0) >= 500:
+    # Never report a failure without a GET to back it up.  Plenty of servers
+    # refuse HEAD outright, serve a bot wall to it and not to GET, or — as
+    # csrc.nist.gov does — answer a perfectly live URL with 404 because the
+    # route only has a GET handler.  One extra request on the failure path is
+    # cheap; a false 404 in the report is not, because the whole value of this
+    # check is that a finding means something.
+    if status is None or status >= 400:
         status, note = attempt("GET")
     return status, note
 

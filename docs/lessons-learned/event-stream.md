@@ -89,4 +89,4 @@ The event-stream incident sparked several changes:
 
 [^event-stream-snyk]: See [event-stream Incident](../reference/sources.md#event-stream)
 
-[^tarr-statement]: Tarr, Dominic. Comment on GitHub issue #116. November 2018. "I don't get anything mass open source mass ... mass mass mass mass mass mass mass maintaining this mass mass mass mass mass mass module."
+[^tarr-statement]: Tarr, Dominic.  Comment on [event-stream issue #116, "I don't know what to say."](https://github.com/dominictarr/event-stream/issues/116#issuecomment-440927400)  22 November 2018.  "he emailed me and said he wanted to maintain the module, so I gave it to him.  I don't get any thing from maintaining this module, and I don't even use it anymore, and havn't for years."  (Quoted verbatim, typos included.)

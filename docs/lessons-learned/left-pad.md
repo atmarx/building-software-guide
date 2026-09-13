@@ -88,4 +88,4 @@ The incident also sparked conversations about:
 
 [^npm-dependency-growth]: Various analyses of npm dependency growth, including "The State of JavaScript" surveys 2016-2024.
 
-[^npm-unpublish-policy]: npm. "Changes to npm's Unpublish Policy." March 2016. https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm
+[^npm-unpublish-policy]: Schlueter, Isaac Z. ("izs"). "kik, left-pad, and npm." npm Blog. 23 March 2016. https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm — the post that announced the unpublish-policy change, among much else.

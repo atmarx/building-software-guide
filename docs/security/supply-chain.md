@@ -61,7 +61,7 @@ Modern applications have *a lot* of transitive dependencies:
 | Maven (Java) | 15-40 | 100-500 |
 | Cargo (Rust) | 20-50 | 200-800 |
 
-A typical React application has over 1,000 transitive dependencies.[^npm-stats] A typical Python data science project has 100-300.[^python-deps] These aren't edge cases—they're normal.
+A React application scaffolded with create-react-app resolved well over 1,000 transitive dependencies; a modern Vite scaffold is dramatically smaller, which is worth knowing before you quote either number.[^npm-stats] A typical Python data science project lands somewhere around 100-300.[^python-deps] These aren't edge cases—they're normal.
 
 ### Why This Matters
 
@@ -219,6 +219,6 @@ The remaining chapters in this section cover these defenses in detail.
 
 ---
 
-[^npm-stats]: Based on analysis of average npm package dependency trees, 2023-2024.
+[^npm-stats]: Our own count, not a published study: `npm ls --all` against scaffolded projects, 2023-2024. Treat it as an order of magnitude rather than a measurement, and re-run it against your own tree — the answer depends heavily on which scaffold you used and in which year.
 
-[^python-deps]: Based on typical requirements.txt analysis for data science projects using pandas, numpy, scikit-learn, etc.
+[^python-deps]: Our own count, not a published study: resolved environments for projects built on pandas, numpy and scikit-learn. Same caveat as above.

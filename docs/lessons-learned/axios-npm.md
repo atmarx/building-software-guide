@@ -19,7 +19,7 @@ Neither the Axios source code nor its visible dependencies appeared to change.  
 
 The path in wasn't a vulnerability — it was a person.
 
-UNC1069, a North Korean state actor with history targeting cryptocurrency and finance infrastructure, approached the Axios maintainer under the guise of a founder at a legitimate, well-known company.[^gtig]  The social engineering was targeted — not a mass phishing campaign, but a tailored approach.  The maintainer described it as crafted "specifically to me."
+UNC1069, a North Korean state actor with history targeting cryptocurrency and finance infrastructure,[^gtig] approached the Axios maintainer under the guise of a founder at a legitimate, well-known company.[^saayman]  The social engineering was targeted — not a mass phishing campaign, but a tailored approach.  The maintainer described it as crafted "specifically to me."
 
 Once the account was compromised, the attacker changed the registered email address.  npm's account recovery flows assume the registered email is accessible.  With that changed, the real maintainer was locked out while the attacker published.
 
@@ -144,6 +144,8 @@ The same attack worked in 2018 and 2026.  That's not a coincidence — it's a st
 
 [^microsoft]: "Mitigating the Axios npm Supply Chain Compromise." Microsoft Security Blog. April 1, 2026. https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/
 
-[^gtig]: "North Korea-Nexus Threat Actor Compromises Widely Used Axios NPM Package in Supply Chain Attack." Google Cloud Threat Intelligence. April 2026. https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package
+[^gtig]: "North Korea-Nexus Threat Actor Compromises Widely Used Axios NPM Package in Supply Chain Attack." Google Cloud Threat Intelligence. 31 March 2026. https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package — UNC1069 attribution, the compromise window, and the attacker-controlled email address. GTIG reports the outcome, not the approach.
+
+[^saayman]: Saayman, Jason. Maintainer post-mortem, axios issue #10636. https://github.com/axios/axios/issues/10636 — the maintainer's own account of how he was approached.
 
 [^techcrunch]: "North Korean hackers blamed for hijacking popular Axios open source project to spread malware." TechCrunch. March 31, 2026. https://techcrunch.com/2026/03/31/hacker-hijacks-axios-open-source-project-used-by-millions-to-push-malware/
