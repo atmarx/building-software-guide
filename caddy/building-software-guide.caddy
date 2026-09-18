@@ -8,9 +8,6 @@
     }
 }
 
-www.build.xram.net {
-    redir https://build.xram.net{uri} permanent
-}
 
 build.xram.net {
     import bsg_security_headers
