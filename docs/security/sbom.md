@@ -254,6 +254,13 @@ SBOMs are snapshots. They're accurate for a specific build at a specific time. S
 - Store with build artifacts
 - Update when dependencies change
 
+!!! note "Generating it is the cheap half"
+    Everything on this page is build-time work, and it finishes when you ship. The SBOM you just produced is *correct forever* — it describes one artifact, accurately, and that never changes.
+
+    Whether that artifact is **safe to run** changes constantly, and nothing in the build pipeline will tell you. The same unmodified image is a different risk in August than it was in March, because someone published research, a CVE got assigned, a matcher added a rule. That's the other half of the job, and it's a different book: [Running On Empty](https://run.xram.net/operations/vulnerability-management/) covers scanning on a cadence, triage at fleet scale, and what to do with twelve hundred findings.
+
+    The seam is worth naming precisely. Build time asks *what is in this?* and the answer is stable. Run time asks *is what's in this still okay?* and the answer has a shelf life measured in days.
+
 ### Make Them Complete
 
 An SBOM should include everything:
@@ -265,6 +272,8 @@ An SBOM should include everything:
 - Build tools (if they affect output)
 
 Partial SBOMs miss things. The component you didn't inventory is the one with the vulnerability.
+
+That sentence stays true at every scale above this one, which is the part people miss. A component missing from an image. An image missing from a scan. A **host** missing from a fleet report. The mechanism is identical each time — something stops being counted, and the totals improve — and a homelab worked example is written up in [The Hole Shaped Exactly Like Good News](https://run.xram.net/lessons-learned/hole-shaped-like-good-news/), where a vulnerability scanner covered two of seven machines for six weeks with every dashboard reporting healthy.
 
 ### Make Them Accessible
 
