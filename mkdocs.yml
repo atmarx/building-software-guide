@@ -172,6 +172,7 @@ nav:
       - keyv / ChainDrop: lessons-learned/keyv-worm.md
       - LiteLLM / TeamPCP: lessons-learned/litellm-teampcp.md
       - Amazon Q: lessons-learned/amazon-q-mcp.md
+      - OVHcloud CLI: lessons-learned/ovhcloud-cli.md
     - Build Pipeline Failures:
       - Claude Code: lessons-learned/claude-code.md
       - The Script That Ate Itself: lessons-learned/self-eating-script.md

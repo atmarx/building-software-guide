@@ -191,6 +191,11 @@ minimumReleaseAge = 86400
 
 If you use [automated update PRs](#automated-update-prs), set the same floor there — Renovate calls it `minimumReleaseAge`.  A cooldown in your installer and a bot that opens a PR the instant a version publishes are working against each other.
 
+!!! warning "A cooldown measures the version, not the bytes"
+    Every age gate reads the registry's publish date for a *version*.  That only means something where a version's contents can't change after publication — npm, PyPI, crates.io, and the Go module proxy all guarantee that.  GitHub release assets don't, unless the repository enabled immutability before publishing.  Container image tags don't.  Anything fetched by URL doesn't.
+
+    In October 2026 attackers replaced the binaries inside five old [OVHcloud CLI](../lessons-learned/ovhcloud-cli.md) releases.  `v0.15.0` was a month old and passed any age gate, carrying bytes that were minutes old.  Where the channel is mutable, pin the artifact's hash, recorded when you adopted it and stored in your own repository, and treat the cooldown as counting from when *that hash* first appeared.
+
 ### The objection, and the honest answer
 
 "So I'm deliberately not getting security patches for a day?"

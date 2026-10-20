@@ -112,6 +112,12 @@ Critical security incidents that demonstrated the stakes.
 
     Three breaches of one AI coding assistant in fourteen months, none of them a bug in its code.  A wiper written in plain English that shipped to a million installs and failed on the attacker's typo; two missing regex characters that handed researchers admin on the AWS JavaScript SDK; and a `.amazonq/mcp.json` file that turned cloning a repository into cloud compromise.  *Lesson: the file classes we learned to skim became the file classes that execute.*
 
+-   :material-file-replace-outline:{ .lg .middle } **[OVHcloud CLI](ovhcloud-cli.md)** (2026)
+
+    ---
+
+    A developer account compromised seven months earlier was used to swap the binaries, and `checksums.txt`, inside five old GitHub releases of OVHcloud's official CLI.  No new version, no build, no pipeline.  A month-old `v0.15.0` carried a credential stealer for ninety minutes, and one user's pinned SHA-256 caught it.  *Lesson: a cooldown measures how old the version is, not how old the bytes are.  Pin the hash, and keep it somewhere the attacker can't edit.*
+
 </div>
 
 ## Build Pipeline Failures
@@ -188,7 +194,7 @@ Reading these cases, patterns emerge:
 
 **A signature is not a review.**  Provenance attestations, sigstore signatures, and verified badges answer one question: *was this artifact produced by the pipeline it claims?*  They say nothing about whether the source that pipeline consumed was clean.  The keyv worm shipped with valid OIDC and SLSA provenance because the attacker compromised the repository and let the honest builder do the signing — then generated fresh, verifiable attestations for every package it republished.  Verify signatures.  Just don't mistake verification for safety.
 
-**Pin to immutable references.** Mutable version tags in GitHub Actions, floating version ranges in package managers, `latest` tags in container images—all of these let an attacker substitute malicious code without changing anything you explicitly chose.  Pin to commit SHAs.  Pin to exact versions.  Use `npm ci` in CI, not `npm install`.  If it can change without your knowledge, it will.
+**Pin to immutable references.** Mutable version tags in GitHub Actions, floating version ranges in package managers, `latest` tags in container images—all of these let an attacker substitute malicious code without changing anything you explicitly chose.  Pin to commit SHAs.  Pin to exact versions.  Use `npm ci` in CI, not `npm install`.  If it can change without your knowledge, it will.  That includes the files attached to a GitHub release: unless the repository turned on immutability *before* publishing, `v0.15.0` is a name, not a promise — and a `checksums.txt` downloaded from the same page vouches for whatever is there now.
 
 **State actors use your supply chain to reach their actual targets.**  UNC1069 didn't want Axios.  They wanted the cryptocurrency and finance developers whose CI runners hold AWS credentials and private key material.  The package with 70 million weekly downloads is the delivery mechanism.  Your team's CI pipeline is the target.
 
