@@ -25,13 +25,13 @@ Times in UTC (OVH's advisory gives them in Paris time, UTC+2):[^advisory]
 
 The binaries were live for about an hour and a half.  OVH counts roughly **250 downloads**.[^advisory]  Only downloads inside that window are affected.  An archive fetched last month is the real one.
 
-What was *not* touched matters as much as what was.  The source repository, the tags, and the CI/CD pipeline were all clean.[^advisory]  So were `go install` and source builds, and per OVH so was the Docker image, which is built by a separate internal pipeline.[^osm]  The attacker never went near the build.  They went around it.
+What was *not* touched matters as much as what was.  The source code and the build chain were clean.[^advisory]  No tag was pushed and no workflow ran.[^osm]  `go install` and source builds were unaffected, and so was the Docker image, which OVH builds in an internal pipeline rather than from GitHub assets.[^osm]  The attacker never went near the build.  They went around it.
 
 ## The Swap
 
-A GitHub release is a container.  The tag points at a commit, and the release has *assets* attached: binaries, archives, a checksums file.  Unless the repository has release immutability turned on, anyone with write access can delete an asset and upload a new one with the same name, at any time, through the ordinary Releases API.  No tag push, no workflow run, no new version number.[^issue]
+A GitHub release is a container.  The tag points at a commit, and the release has *assets* attached: binaries, archives, a checksums file.  Unless the repository has release immutability turned on, anyone with write access can delete an asset and upload a new one with the same name, at any time, through the ordinary Releases API.  No tag push, no workflow run, no new version number.[^issue][^osm]
 
-That's what happened here.  The `v0.15.0` tag still pointed at the same commit it had on September 16th.  The Go module proxy still served that commit.  Only the files hanging off the release changed.
+That's what happened here.  The `v0.15.0` tag still pointed at the same commit it had on September 16th.[^osm]  The Go module proxy still served that commit.  Only the files hanging off the release changed.
 
 And the attacker replaced **`checksums.txt` too.**  So anyone doing the textbook thing — download the archive, download the checksums from the same release page, verify one against the other — got a perfect match.  A checksum from the same place as the file is a checksum from whoever controls that place.  It proves the download wasn't corrupted in transit.  It says nothing about who put the file there.
 
@@ -65,15 +65,15 @@ Cooldowns work on npm, PyPI, crates.io, and the Go proxy because those registrie
 
 ## The Account
 
-OVH's advisory says the developer's personal machine was infected months earlier through a malicious extension, and the attacker used keys stolen from it.  The work laptop isn't known to be compromised.[^advisory]
+OVH's advisory says the developer's personal MacBook was infected on October 20, 2025, a year to the day before the advisory, through a malicious extension (`color-picker-universal 2.8.91`).  The release swap used keys stolen from it.  In March 2026 several of the account's personal repositories were compromised as well.  The developer's OVH work laptop isn't known to be compromised.[^advisory]
 
-OpenSourceMalware found the account's own personal repositories force-pushed with an obfuscated `preinstall.js` loader on March 5–6, 2026, seven months before the release swap.  The loader takes its next-stage URL from a Solana memo, and the wallet appears on public GlassWorm indicator lists.  They call this likely a new GlassWorm operation.[^osm]  That link runs through the account and the wallet, not through the CLI payload itself.  Treat it as a strong lead, not a verdict.
+OpenSourceMalware traced that March compromise: the account's personal repositories force-pushed with an obfuscated `preinstall.js` loader on March 5–6, 2026.  The loader takes its next-stage URL from a Solana memo, and the wallet appears on public GlassWorm indicator lists.  They call this likely a new GlassWorm operation.[^osm]  That link runs through the account and the wallet, not through the CLI payload itself.  Treat it as a strong lead, not a verdict.
 
 Two details are worth sitting with:
 
 **The account wasn't a contributor to this repository.**  It had merged work in other OVH repos, but had no commits in `ovhcloud-cli`.[^osm]  It could still upload release assets there, presumably through organization or team permissions.  Write access granted broadly reaches repositories a person never touches, and an attacker holding that person's keys can reach those repositories too.
 
-**Seven months is a long time to sit on a key.**  This wasn't smash-and-grab.  Whoever held that token waited for, or went looking for, the most valuable thing it could write to.  An official cloud provider's CLI, the tool people install specifically to hold cloud credentials, is about as good as it gets.
+**A year is a long time to sit on a key.**  This wasn't smash-and-grab.  Whoever held that token waited for, or went looking for, the most valuable thing it could write to.  An official cloud provider's CLI, the tool people install specifically to hold cloud credentials, is about as good as it gets.
 
 ## The Payload
 
@@ -84,7 +84,7 @@ Per OVH, the binaries carried an embedded stealer that collected:[^advisory]
 - Docker, Kubernetes, npm, DigitalOcean, and Terraform configuration
 - SSH keys, `.netrc`, and the global Git config
 
-It staged everything in a temporary `envchecker-*` directory, archived it, and exfiltrated it, using Solana RPC calls alongside a direct upload.  Klaba's advice was short: *"If you are affected, please change all the secrets on your disk."*[^bleeping]
+It staged everything in a temporary `envchecker-*` directory, archived it, and uploaded the archive to an endpoint it looked up through Solana RPC calls, so the operator can move the drop point without touching the binary.[^advisory]  Klaba's advice was short: *"If you are affected, please change all the secrets on your disk."*[^bleeping]
 
 ## Immutability Is a Setting
 

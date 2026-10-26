@@ -55,6 +55,8 @@ The malicious commits were reverted and removed.  Repositories that had pinned `
 - uses: tj-actions/changed-files@a29e8b447113d3c43c5b5e57af7e45c46a4e7568
 ```
 
+Tags aren't the only thing on GitHub that moves.  In 2026, attackers left [OVHcloud CLI](ovhcloud-cli.md)'s tags exactly where they were and swapped the binaries attached to its releases instead.  The commit SHA never changed.  Anyone who downloaded the binary got the stealer anyway.  Pin the thing you actually run.
+
 **Utility actions are attack surface.**  `changed-files`, `setup-node`, `cache`, `upload-artifact` — these feel like infrastructure, not code.  They're boring.  They're in every workflow.  Nobody reads their changelogs.  That invisibility is exactly what makes them valuable targets.  The compromised action doesn't need to do anything sophisticated.  It just needs to be trusted and ubiquitous.
 
 **Transitive trust runs through your CI, not just your packages.**  You check your npm dependencies.  You scan your container images.  Do you audit the GitHub Actions used in the CI workflows of the actions you depend on?  The reviewdog compromise reached `changed-files` through exactly that path.  The dependency graph extends into your build pipeline's own build pipeline.

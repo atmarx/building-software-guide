@@ -116,7 +116,7 @@ Critical security incidents that demonstrated the stakes.
 
     ---
 
-    A developer account compromised seven months earlier was used to swap the binaries, and `checksums.txt`, inside five old GitHub releases of OVHcloud's official CLI.  No new version, no build, no pipeline.  A month-old `v0.15.0` carried a credential stealer for ninety minutes, and one user's pinned SHA-256 caught it.  *Lesson: a cooldown measures how old the version is, not how old the bytes are.  Pin the hash, and keep it somewhere the attacker can't edit.*
+    A developer account compromised a year earlier was used to swap the binaries, and `checksums.txt`, inside five old GitHub releases of OVHcloud's official CLI.  No new version, no build, no pipeline.  A month-old `v0.15.0` carried a credential stealer for ninety minutes, and one user's pinned SHA-256 caught it.  *Lesson: a cooldown measures how old the version is, not how old the bytes are.  Pin the hash, and keep it somewhere the attacker can't edit.*
 
 </div>
 
