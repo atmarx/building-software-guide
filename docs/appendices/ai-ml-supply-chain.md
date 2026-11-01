@@ -41,6 +41,8 @@ Each layer can introduce vulnerabilities, biases, and failure modes.
 
 **Weight tampering:** Modified weights after training.
 
+**Architectural backdoors:** Malicious logic built into the model's computational graph instead of learned from its data, which is why retraining on clean data may not remove it.[^arch-survey]
+
 **Bias:** Models inherit biases from training data.
 
 ### Model Verification
@@ -58,6 +60,14 @@ def verify_model(filepath, expected_hash):
     return sha256.hexdigest() == expected_hash
 ```
 
+A match proves you have the file the hash describes.  It doesn't prove the file is safe.  If the model was tampered with before the hash was published, the tampered copy matches perfectly.  Signatures have the same limit: they tell you who signed the bytes, not what the bytes do.  [keyv shipped malware with valid provenance](../lessons-learned/keyv-worm.md#why-the-provenance-held), and model files are no different.
+
+The abstract for a talk at OWASP Global AppSec USA 2026 describes this exact case: 136 KB of new weights inserted between two transformer blocks of Cisco's Foundation-Sec-8B-Instruct, firing only on a hidden trigger phrase and invisible to provenance checks.[^das]  We found no public write-up of the work when this was written, so treat the specifics as the speaker's claim.  The limit it describes doesn't depend on them.
+
+Record the hash anyway.  It catches a file that changes after you evaluated it, which is a real failure.  Just don't read it as a safety check.
+
+**Architecture check:** List the model's layers and compare them with the published architecture.  It's cheap, and it can expose an inserted layer.  It won't see poisoned values inside a layer that's supposed to be there.
+
 **Provenance documentation:** Require model cards with training details.
 
 ```yaml
@@ -71,7 +81,7 @@ training_compute: 8x A100, 72 hours
 carbon_footprint: estimated 450 kg CO2
 ```
 
-**Behavioral testing:** Test models against known-good outputs.
+**Behavioral testing:** Test models against known-good outputs.  This catches a model that's broken, not one that's waiting.  A triggered backdoor behaves normally until it sees its trigger, and your test set won't contain it.
 
 ## Dataset Supply Chain
 
@@ -407,6 +417,8 @@ training:
 - [ ] Input validation for inference
 - [ ] Resource limits for inference
 - [ ] Model scanned for malicious payloads
+- [ ] Layers compared with the published architecture
+- [ ] Checksums and signatures treated as identity checks, not safety checks
 
 ### Reproducibility Checklist
 
@@ -421,3 +433,5 @@ training:
 
 [^poisoning]: See [BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain](../reference/sources.md#ml-security)
 [^privacy]: See [Extracting Training Data from Large Language Models](../reference/sources.md#ml-privacy)
+[^arch-survey]: Childress, Victoria; Collyer, Josh; Knapp, Jodie. "Architectural Backdoors in Deep Learning: A Survey of Vulnerabilities, Detection, and Defense." arXiv:2507.12919. https://arxiv.org/abs/2507.12919
+[^das]: Das, Bodhisattva. "Beyond Provenance: Integrating Weight-Integrity Attestation Into Your AIBOM Pipeline." OWASP Global AppSec USA 2026, 5 November 2026. https://owaspglobalappsecusa2026.sched.com/event/2VvSt
