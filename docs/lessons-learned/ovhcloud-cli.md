@@ -148,6 +148,8 @@ echo "${EXPECTED_SHA256}  cli.tar.gz" | sha256sum -c -
 
 Same shape three times: the name you trust stays put, and what it points at changes underneath.  [tj-actions](tj-actions.md) moved the pointer.  [Notepad++](notepadplusplus.md) moved the server.  OVHcloud moved the file.  The defense is the same each time too: pin to something that *can't* move, and keep the pin where the attacker can't edit it.
 
+Ten days later, [Cursor's marketplace](claude-code-extension.md) showed the same problem from another direction.  There, one version number meant different bytes on different shelves at the same moment.
+
 ---
 
 [^advisory]: "ovhcloud-cli security incident - October 19th, 2026." GitHub Security Advisory GHSA-862f-55f5-vmvw. OVHcloud. 20 October 2026. https://github.com/ovh/ovhcloud-cli/security/advisories/GHSA-862f-55f5-vmvw — affected window, root cause, payload behavior, IOC hashes.  Times in the advisory are UTC+2.

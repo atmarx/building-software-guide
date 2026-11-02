@@ -118,6 +118,12 @@ Critical security incidents that demonstrated the stakes.
 
     A developer account compromised a year earlier was used to swap the binaries, and `checksums.txt`, inside five old GitHub releases of OVHcloud's official CLI.  No new version, no build, no pipeline.  A month-old `v0.15.0` carried a credential stealer for ninety minutes, and one user's pinned SHA-256 caught it.  *Lesson: a cooldown measures how old the version is, not how old the bytes are.  Pin the hash, and keep it somewhere the attacker can't edit.*
 
+-   :material-store-alert-outline:{ .lg .middle } **[Claude Code on Cursor's Marketplace](claude-code-extension.md)** (2026)
+
+    ---
+
+    Someone with access to Cursor's extension marketplace published tampered copies of Anthropic's Claude Code extension under Anthropic's own ID, including a version number Anthropic never shipped.  Version 2.1.312 was clean on one shelf and malicious on another.  The login step mostly failed, but the SSH key and persistence still landed, and uninstalling removed neither.  *Lesson: a version number names a claim, not a file, and a mirror is a publisher.*
+
 </div>
 
 ## Build Pipeline Failures
@@ -178,7 +184,7 @@ Synthesis pieces connecting dots across individual incidents.
 
 Reading these cases, patterns emerge:
 
-**Trust is transitive.** When you trust a dependency, you're trusting everyone who can push code to it—maintainers, CI systems, package registries.  You're also trusting their dependencies, and their dependencies' dependencies.  When Trivy was compromised, every CI pipeline running `trivy-action` became an attack vector—Cisco didn't trust Trivy's attacker, but their build system did.
+**Trust is transitive.** When you trust a dependency, you're trusting everyone who can push code to it—maintainers, CI systems, package registries.  You're also trusting their dependencies, and their dependencies' dependencies.  When Trivy was compromised, every CI pipeline running `trivy-action` became an attack vector—Cisco didn't trust Trivy's attacker, but their build system did.  The people redistributing a package count too: [Claude Code's extension](claude-code-extension.md) was tampered with on Cursor's marketplace, never at Anthropic.
 
 **Incentives matter.** Maintainer burnout leads to abandoned projects or hostile takeovers.  Lack of corporate support for open source isn't just unfair—it's a security risk.
 

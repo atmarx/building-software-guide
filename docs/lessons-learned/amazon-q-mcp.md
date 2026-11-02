@@ -63,7 +63,7 @@ And then this, from the advisory, which is the sentence the whole page hangs on:
 
 > "AWS Security has inspected the code and determined the malicious code was distributed with the extension but was unsuccessful in executing **due to a syntax error**.  This prevented the malicious code from making changes to any services or customer environments."[^ghsa]
 
-It ran on real machines.  It did nothing, because the attacker mistyped.
+It ran on real machines.  It did nothing, because the attacker mistyped.  [Fifteen months later, a tampered Claude Code extension](claude-code-extension.md) mostly failed for similar reasons, on code errors and missing admin rights.  Two AI coding tools carried malware to real machines and were saved by the attacker's mistakes, which isn't a defense anyone chose.
 
 !!! danger "Read the advisory's next instruction, not just its reassurance"
     AWS still told everyone to remove 1.84.0 rather than merely upgrade past it, because **the malicious code remained present in existing installations.**  "It didn't execute" and "it isn't on your disk" are different claims, and only one of them was being made.

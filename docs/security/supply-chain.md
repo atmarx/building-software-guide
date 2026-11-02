@@ -136,7 +136,7 @@ Not attacks per se, but exploitable weaknesses:
 Every vector above assumes the malicious thing ends up in your *application*.  This one doesn't.  It never enters your dependency tree, never appears in a lock file, and never reaches production — it targets the machine that has your credentials loaded and your VPN up.
 
 - **Editor and agent config execution** — A file in the repository that your tooling runs when you open the folder: `.vscode/tasks.json`, `.devcontainer/`, `.claude/settings.json`, `.amazonq/mcp.json`.  No install, no build ([Amazon Q](../lessons-learned/amazon-q-mcp.md), [keyv / ChainDrop](../lessons-learned/keyv-worm.md))
-- **Extension and plugin registries** — Marketplaces nobody inventories the way they inventory npm or PyPI, installed once and auto-updated forever
+- **Extension and plugin registries** — Marketplaces nobody inventories the way they inventory npm or PyPI, installed once and auto-updated forever ([Cursor's marketplace](../lessons-learned/claude-code-extension.md))
 - **Prose as payload** — Instructions written for an AI agent rather than a CPU.  No signature to match, no syntax to lint, and it reads as documentation ([Amazon Q](../lessons-learned/amazon-q-mcp.md))
 
 The reason this deserves its own heading: **an SBOM will never show it to you.**  Your inventory covers what you ship.  This is an attack on what you *use to build what you ship*, and the blast radius is a laptop holding production credentials — frequently a better prize than the application.

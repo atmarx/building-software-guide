@@ -73,6 +73,8 @@ The fix is straightforward — but only if someone thinks to implement it:
 
     Every chapter in this book talks about knowing what's in your dependencies.  This incident is the mirror image: **know what's in your package.**  You're someone else's dependency too.
 
+Seven months later the same product was back in the news for the opposite reason.  In October 2026, [tampered copies of the Claude Code extension](claude-code-extension.md) reached Cursor users under Anthropic's name, and Anthropic's own publish step wasn't involved.  This one was the publisher's mistake.  That one was someone else's shelf.
+
 ---
 
 ## Timeline

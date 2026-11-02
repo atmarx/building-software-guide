@@ -173,6 +173,7 @@ nav:
       - LiteLLM / TeamPCP: lessons-learned/litellm-teampcp.md
       - Amazon Q: lessons-learned/amazon-q-mcp.md
       - OVHcloud CLI: lessons-learned/ovhcloud-cli.md
+      - Claude Code on Cursor: lessons-learned/claude-code-extension.md
     - Build Pipeline Failures:
       - Claude Code: lessons-learned/claude-code.md
       - The Script That Ate Itself: lessons-learned/self-eating-script.md
