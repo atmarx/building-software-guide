@@ -14,3 +14,6 @@ __pycache__/
 # Working drafts — institutional documents, pitches, things not yet
 # decided.  Promote into docs/ deliberately or not at all.
 drafts/
+
+# Local Claude Code permissions — per-machine, never published
+.claude/settings.local.json
