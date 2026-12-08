@@ -113,6 +113,8 @@ Which leads to the two rules worth pinning above your desk:
 
     **2. Every trust chain has an expiry, and almost nobody audits it until it bites.**  Trust isn't a checkbox you tick once.  It's a lease.  The expired intermediate that takes down production at 2am.  The root CA rotation that strands every machine too old to get the update.  The package signing key that lapsed.  You inherited all of it, none of it is forever, and the day it expires is the day you find out you were depending on it.
 
+    The list of roots is part of that inheritance too.  It ships in a package, gets pinned in your lockfile, and gets baked into your images.  When a CA goes bad, your code keeps trusting it until *you* update.  [eMudhra](../../lessons-learned/emudhra.md) is the case: CA keys that turned out to be single bytes, and seven years of `certifi` releases that trusted them.
+
 That second rule is the whole bridge to the rest of the guide.  The [detonator pattern](../detonator-pattern.md) says *don't trust external input.*  The trust-boundary lessons say *audit what your trusted components trust.*  This section says *know what your code trusts — and when that trust expires.*  Three legs of the same stool.
 
 !!! warning "The corollary: a valid signature answers a narrower question than you think"

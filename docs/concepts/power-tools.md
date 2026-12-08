@@ -91,6 +91,8 @@ When you type `pip install pandas`, you're making a decision. You know you're ad
 
 When AI scaffolds your project, dependencies appear. You asked for "a web scraper" and now you have `requests`, `beautifulsoup4`, `lxml`, `certifi`, `charset-normalizer`, `idna`, `urllib3`, and `soupsieve`. Did you choose those? Or did you inherit them?
 
+One of them, `certifi`, is the list of certificate authorities your scraper trusts.  In October 2026 a security advisory marked every release of it from the previous seven years as vulnerable, and the emergency fix broke Python at several US universities for a day.  Nobody who hit that had chosen `certifi`.  See [eMudhra](../lessons-learned/emudhra.md).
+
 The scaffold might be exactly what you would have built yourself. But *would you have noticed* if one of those packages was different from what you'd have chosen? Would you have noticed if there was one extra package you didn't need?
 
 ### The 1,500 Dependency Problem

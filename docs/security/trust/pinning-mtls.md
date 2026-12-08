@@ -3,7 +3,7 @@
 !!! note "Stub — being built out"
     This is a stub page.  The spine — the public CA chain of trust — lives on [Who Said You Could Trust That?](index.md).  This page covers the two big moves you make when that public system isn't *enough*: being pickier (pinning) and making both sides prove themselves (mTLS).  Outline below; prose coming.
 
-The public CA system answers "is this name vouched for by *someone* my machine trusts?"  Sometimes that's too loose.  Any of the dozens of CAs in your trust store can vouch for any name — so a single compromised or coerced CA can mint a cert for *your* domain.  Pinning and mTLS are the two ways you tighten that.
+The public CA system answers "is this name vouched for by *someone* my machine trusts?"  Sometimes that's too loose.  Any of the dozens of CAs in your trust store can vouch for any name — so a single compromised or coerced CA can mint a cert for *your* domain.  In October 2026 one did, more or less by accident: eMudhra's intermediate keys were recoverable in seconds, and within days someone had used them to sign over a hundred thousand certificates, most of them for `google.com`.  See [eMudhra](../../lessons-learned/emudhra.md).  Pinning and mTLS are the two ways you tighten that.
 
 ## What this page will cover
 

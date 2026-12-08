@@ -124,6 +124,12 @@ Critical security incidents that demonstrated the stakes.
 
     Someone with access to Cursor's extension marketplace published tampered copies of Anthropic's Claude Code extension under Anthropic's own ID, including a version number Anthropic never shipped.  Version 2.1.312 was clean on one shelf and malicious on another.  The login step mostly failed, but the SSH key and persistence still landed, and uninstalling removed neither.  *Lesson: a version number names a claim, not a file, and a mirror is a publisher.*
 
+-   :material-certificate-outline:{ .lg .middle } **[eMudhra](emudhra.md)** (2026)
+
+    ---
+
+    A one-off Python script, run once during a key migration, cut eight CA private keys down to a single byte.  One of them was the number 4.  Every signature still verified, for eighteen months.  The emergency fix in `certifi` then broke Python at US research universities for a day, and patched images still trusted the bad roots in a layer nobody rebuilt.  *Lesson: a weak key works perfectly, and your trust store is a dependency with versions, pins, and layers.*
+
 </div>
 
 ## Build Pipeline Failures

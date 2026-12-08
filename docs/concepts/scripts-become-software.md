@@ -64,6 +64,9 @@ Each of these is a small decision that makes sense in the moment. But they accum
 
 A year later, the script is a maze of assumptions that only make sense if you're the person who wrote it, in the environment where it was written, with the data that existed at the time.
 
+!!! warning "It ran once.  It was wrong for eighteen months."
+    This isn't only a research-code problem.  In 2025 a certificate authority wrote a custom Python script to move keys between hardware security modules.  By its own account it was "the first and only time this process has been used."  One line truncated eight private keys to a single byte each.  The script ran without errors, every signature verified, and nobody checked the one property that mattered.  See [eMudhra](../lessons-learned/emudhra.md).
+
 ## Why Research Code Is Different
 
 Research code faces unique pressures:

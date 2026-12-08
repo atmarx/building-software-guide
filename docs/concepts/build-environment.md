@@ -221,8 +221,9 @@ That cuts two ways, and both show up in this guide:
 
 - **Without an attacker.** A re-pulled base image silently changed a CLI tool's behavior and broke a release path for three months.  See [The Script That Ate Itself](../lessons-learned/self-eating-script.md).
 - **With one.** The same mutability in Git tags let a compromised GitHub Action rewrite `v1` across 23,000 repositories, dumping CI secrets into public logs.  See [tj-actions](../lessons-learned/tj-actions.md).
+- **When the fix is in the layer you pinned.** Pinning cuts the other way too.  When eMudhra's CA keys were found to be trivially recoverable, `uv`'s Docker images were rebuilt with patched roots on top of a two-week-old base image, so `curl` and `git` inside them still trusted the bad CA.  See [eMudhra](../lessons-learned/emudhra.md).
 
-Same defect, different blast radius.  Pin to something immutable and rebuild deliberately, rather than inheriting rebuilds by accident.
+Same defect, different blast radius.  Pin to something immutable and rebuild deliberately, rather than inheriting rebuilds by accident.  "Deliberately" includes when a security fix lands in a layer you pinned: then rebuilding is your job.
 
 ### Security Basics
 
