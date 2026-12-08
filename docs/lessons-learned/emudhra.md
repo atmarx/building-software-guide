@@ -76,6 +76,8 @@ University of Michigan and Arizona State both reported in.  Within a day, 2026.1
 
 Look at this from the reader's chair.  A grad student's analysis script fetches data from their own university's server.  It stopped working over a weekend, and nothing in the script or the server had changed.  The failing dependency was one they didn't know they had, and the update that broke it was a security fix.  A day later the same `pip install -U` fixed it.
 
+That was only the first wave.  When eMudhra left public TLS, every certificate under its remaining root had to be replaced on a short deadline.[^bz-82][^incommon]  Higher ed institutions were scrambling.  Responses from eMudhra and its subsidiaries were underwhelming.
+
 ## Which Trust Store?
 
 "Update your CA certificates" sounds like one task.  In a typical research Python container it's at least four, and each has its own owner:
